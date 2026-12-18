@@ -59,11 +59,18 @@
     .view { display: none; gap: 12px; }
     .view.active { display: grid; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
     .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
     .card {
       background: var(--panel); border: 1px solid var(--line);
       border-radius: 14px; padding: 14px; display: grid; gap: 10px;
     }
+    .metric-box {
+      background: var(--panel-2); border: 1px solid var(--line);
+      border-radius: 11px; padding: 10px; display: grid; gap: 4px;
+    }
+    .metric-box small { color: var(--muted); font-size: .74rem; }
+    .metric-box strong { color: var(--accent-2); font-size: 1rem; }
     .pillar-btn {
       text-align: right; background: linear-gradient(180deg, #101d36, #0b1324);
       border: 1px solid var(--line); border-radius: 13px; padding: 12px; cursor: pointer;
@@ -100,7 +107,7 @@
       border: 1px solid #2b4c82; background: linear-gradient(180deg, #0f1b31, #0b1324);
       border-radius: 12px; padding: 12px; display: grid; gap: 8px;
     }
-    .chat-box { max-height: 220px; overflow: auto; display: grid; gap: 7px; font-size: .85rem; }
+    .chat-box { max-height: 240px; overflow: auto; display: grid; gap: 7px; font-size: .85rem; }
     .msg { padding: 8px 10px; border-radius: 9px; background: var(--panel-2); border-right: 3px solid var(--accent); }
     .msg.user { border-right-color: var(--ok); }
     .log { max-height: 220px; overflow: auto; display: grid; gap: 6px; font-size: .83rem; }
@@ -114,17 +121,17 @@
   <header class="topbar">
     <div class="brand">
       <h1>SYSTEM — v2.4</h1>
-      <small>Status First • Dynamic Sub-Pillars • Notion-Only Sync</small>
+      <small>Auto-Computed Status • Dynamic Sub-Pillars • Notion-Only Sync</small>
     </div>
     <div class="stats-strip" id="topStats"></div>
   </header>
 
   <div class="alert-lock" id="classLockBanner">
     <div>
-      <strong>قفل الترقية (`Class Quest`):</strong>
+      <strong>قفل الترقية (Class Quest):</strong>
       <span id="classQuestText"></span>
     </div>
-    <button class="ok" id="completeClassQuestBtn">إتمام Class Quest وفتح Class</button>
+    <button class="ok" id="completeClassQuestBtn">تأكيد إتمام Class Quest (AI ترقية)</button>
   </div>
 
   <nav class="tabs" id="tabs">
@@ -136,33 +143,28 @@
     <button class="tab" data-tab="notion">6. NOTION / JSON</button>
   </nav>
 
-  <!-- 1. STATUS (FIRST SCREEN) -->
+  <!-- 1. STATUS (READ-ONLY AUTO-COMPUTED BY SYSTEM AI) -->
   <section class="view active" id="view-status">
     <div class="grid-2">
       <div class="card">
-        <h2>Status Window</h2>
-        <canvas id="radarCanvas" width="340" height="245"></canvas>
-        <div class="grid-2">
-          <div><label>LEVEL</label><input id="lvlInput" type="number" min="1" /></div>
-          <div><label>CLASS</label><input id="classInput" /></div>
-          <div><label>TITLE</label><input id="titleInput" /></div>
-          <div><label>XP</label><input id="xpInput" type="number" min="0" /></div>
-          <div><label>HP</label><input id="hpInput" type="number" min="0" max="100" /></div>
-          <div><label>MP</label><input id="mpInput" type="number" min="0" max="100" /></div>
-          <div><label>FATIGUE</label><input id="fatigueInput" type="number" min="0" max="100" /></div>
+        <div class="row">
+          <h2>Status Window (تلقائي من System AI)</h2>
+          <span class="pill">AUTO-SYNCED</span>
         </div>
-        <button id="saveStatusBtn">حفظ الحالة</button>
+        <canvas id="radarCanvas" width="340" height="245"></canvas>
+        <div class="grid-3" id="autoStatusGrid"></div>
+        <small style="color:var(--muted);">ما كاينش تعديل يدوي للـ Status: السيستيم كيحسب LEVEL، CLASS، TITLE، XP، HP، MP، وFATIGUE من المهام والـ JSON.</small>
       </div>
 
       <div class="card">
-        <h2>System Mentor Chat (توازن عام + Calendar/Tasks)</h2>
+        <h2>System Mentor Chat (توازن عام + تحديث الحالة)</h2>
         <div class="chat-box" id="systemChat"></div>
         <div class="row">
-          <input id="systemChatInput" placeholder="سول السيستيم على الأولوية، الـ Fatigue، أو تقسيم اليوم..." />
+          <input id="systemChatInput" placeholder="سول السيستيم أو أرسل تقرير يومي (مثال: درت garde وعييت)..." />
           <button id="sendSystemChatBtn">إرسال</button>
           <button class="ok" id="promoteChatToDraftBtn">→ Draft</button>
         </div>
-        <small style="color:var(--muted);">ملاحظة: Notion يتعامل مع السيت بوحدو عبر Outbox/JSON؛ Gemini يبقى أداة خارجية للمصادر والشاط.</small>
+        <small style="color:var(--muted);">Notion كيتعامل مع السيت بوحدو عبر Outbox/JSON؛ Gemini كيبقى أداة خارجية للمصادر والشاط.</small>
       </div>
     </div>
     <div class="grid-5" id="statusPillarsSummary"></div>
@@ -213,7 +215,7 @@
   <section class="view" id="view-mentor">
     <div class="card">
       <div class="row">
-        <h2>بطاقات المهام التفاوضية (`DRAFT TASK CARDS`)</h2>
+        <h2>بطاقات المهام التفاوضية (DRAFT TASK CARDS)</h2>
         <div class="row">
           <button id="generateDraftBtn">+ توليد Draft</button>
           <span class="pill" id="draftCountPill">0 Drafts</span>
@@ -254,8 +256,8 @@
   <section class="view" id="view-notion">
     <div class="grid-2">
       <div class="card">
-        <h2>Gemini / JSON Drop (استيراد وتطبيق على السيت)</h2>
-        <textarea id="importJsonBox" style="direction:ltr;text-align:left;" placeholder='{"drafts":[{"title":"...","pillar":"SCIENCE","xp_reward":50}]}'></textarea>
+        <h2>System AI / JSON Drop (تحديث تلقائي للحالة والمهام)</h2>
+        <textarea id="importJsonBox" style="direction:ltr;text-align:left;" placeholder='{"status_delta":{"xp":40,"fatigue":-10},"drafts":[{"title":"...","pillar":"SCIENCE","xp_reward":50}]}'></textarea>
         <div class="row">
           <button class="ok" id="applyJsonBtn">Apply JSON to System</button>
           <button class="ghost" id="loadSampleJsonBtn">مثال JSON</button>
@@ -280,12 +282,13 @@
 </div>
 
 <script>
-const STORAGE_KEY = "SYSTEM_V2_4_STATE";
+const STORAGE_KEY = "SYSTEM_V2_4_AUTO_STATE";
 const PILLARS = ["SCIENCE", "MONEY", "PHYSIQUE", "SOUL", "SOCIAL"];
 
 const DEFAULT_STATE = {
   level: 7,
   xp: 640,
+  completedCount: 0,
   className: "Extern / Clinical Strategist",
   title: "Top Medical Observer",
   classLocked: true,
@@ -314,7 +317,7 @@ const DEFAULT_STATE = {
     ]
   },
   systemChat: [
-    { role: "system", text: "System Mentor جاهز. اختار الركيزة من PILLARS، فاوض على Drafts، وصدّر Outbox لـ Notion." }
+    { role: "system", text: "System Mentor جاهز. الحالة (LEVEL/CLASS/TITLE/HP/MP/FATIGUE) كتبدّل أوتوماتيكياً حسب الداتا بلا تدخل يدوي." }
   ],
   drafts: [
     {
@@ -350,7 +353,7 @@ const DEFAULT_STATE = {
     { id: "m2", title: "عشاء خارج المنزل", costDh: 120 },
     { id: "m3", title: "أداة أو كتاب تقني", costDh: 250 }
   ],
-  logs: ["[INIT] SYSTEM v2.4 جاهز."]
+  logs: ["[INIT] SYSTEM v2.4 (Auto Status) جاهز."]
 };
 
 let state = loadState();
@@ -371,7 +374,33 @@ function loadState() {
   }
 }
 
+function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+function recomputeDerivedStats() {
+  const computedLevel = Math.max(1, Math.floor(state.xp / 100) + 1);
+  state.level = Math.max(state.level, computedLevel);
+
+  const topPillar = Object.entries(state.pillarsScore).sort((a, b) => b[1] - a[1])[0]?.[0] || "SCIENCE";
+  const titleMap = {
+    SCIENCE: state.completedCount >= 5 ? "Clinical Strategist" : "Top Medical Observer",
+    MONEY: "Resource Architect",
+    PHYSIQUE: "Endurance Vanguard",
+    SOUL: "Calm Operator",
+    SOCIAL: "Field Connector"
+  };
+  state.title = titleMap[topPillar] || "System Operator";
+
+  if (!state.classLocked) {
+    state.className = "Clinical AI Architect";
+  } else if (state.fatigue >= 75) {
+    state.className = "Overloaded Extern (Recovery)";
+  } else {
+    state.className = "Extern / Clinical Strategist";
+  }
+}
+
 function saveState() {
+  recomputeDerivedStats();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   renderAll();
 }
@@ -403,39 +432,36 @@ document.querySelectorAll(".tab").forEach(btn => {
   });
 });
 
-// Status save
-document.getElementById("saveStatusBtn").addEventListener("click", () => {
-  state.level = Number(document.getElementById("lvlInput").value) || state.level;
-  state.className = document.getElementById("classInput").value.trim() || state.className;
-  state.title = document.getElementById("titleInput").value.trim() || state.title;
-  state.xp = Math.max(0, Number(document.getElementById("xpInput").value) || 0);
-  state.hp = Math.min(100, Math.max(0, Number(document.getElementById("hpInput").value) || 0));
-  state.mp = Math.min(100, Math.max(0, Number(document.getElementById("mpInput").value) || 0));
-  state.fatigue = Math.min(100, Math.max(0, Number(document.getElementById("fatigueInput").value) || 0));
-  pushNotionOutbox("UPDATE_STATUS", { level: state.level, xp: state.xp, hp: state.hp, mp: state.mp, fatigue: state.fatigue });
-  addLog("تم تحديث Status Window.");
-  saveState();
-});
-
 document.getElementById("completeClassQuestBtn").addEventListener("click", () => {
+  state.classQuest.progress = state.classQuest.target;
   state.classLocked = false;
-  state.level += 1;
-  state.className = "Clinical AI Architect";
-  pushNotionOutbox("CLASS_UNLOCKED", { level: state.level, className: state.className });
-  addLog(`تم فتح Class جديدة: ${state.className}`);
+  state.xp += 120;
+  const hc = state.hiddenClasses.find(h => h.name === "Clinical AI Architect");
+  if (hc) hc.unlocked = true;
+  pushNotionOutbox("CLASS_UNLOCKED", { className: "Clinical AI Architect", xpBonus: 120 });
+  addLog("System AI فتح Class جديدة: Clinical AI Architect (+120 XP).");
   saveState();
 });
 
-// System chat
+// System chat (updates fatigue/telemetry lightly from context)
 document.getElementById("sendSystemChatBtn").addEventListener("click", () => {
   const input = document.getElementById("systemChatInput");
   const text = input.value.trim();
   if (!text) return;
   state.systemChat.push({ role: "user", text });
+
+  if (/garde|عييت|تعب|fatigue|مرهق/i.test(text)) {
+    state.fatigue = clamp(state.fatigue + 12, 0, 100);
+    state.hp = clamp(state.hp - 6, 0, 100);
+  } else if (/راحة|نمت|استرجاع/i.test(text)) {
+    state.fatigue = clamp(state.fatigue - 15, 0, 100);
+    state.hp = clamp(state.hp + 10, 0, 100);
+  }
+
   const lowest = Object.entries(state.pillarsScore).sort((a, b) => a[1] - b[1])[0];
   state.systemChat.push({
     role: "system",
-    text: `بناءً على Fatigue (${state.fatigue}%) وأقل ركيزة (${lowest[0]}: ${lowest[1]}%)، أنصح بمهمة قصيرة (25-30m) أو الضغط على "→ Draft" لتحويل فكرتك لبطاقة تفاوض.`
+    text: `تم تحليل الرسالة وتحديث الحالة تلقائياً (HP ${state.hp} / FATIGUE ${state.fatigue}%). أقل ركيزة: ${lowest[0]} (${lowest[1]}%).`
   });
   input.value = "";
   saveState();
@@ -492,7 +518,7 @@ document.getElementById("saveSubBtn").addEventListener("click", () => {
     name,
     account: document.getElementById("subAccount").value.trim(),
     link: document.getElementById("subLink").value.trim(),
-    weight: Math.min(100, Math.max(1, Number(document.getElementById("subWeight").value) || 50)),
+    weight: clamp(Number(document.getElementById("subWeight").value) || 50, 1, 100),
     status: document.getElementById("subStatus").value,
     digest: document.getElementById("subDigest").value.trim()
   };
@@ -593,6 +619,7 @@ function approveDraft(id) {
   d.status = "APPROVED";
   d.notion_page_id = "notion_" + Date.now().toString(36);
   state.activeQuests.unshift(d);
+  state.mp = clamp(state.mp - 4, 0, 100);
   pushNotionOutbox("CREATE_TASK", d);
   addLog(`Approved → Quests: ${d.title}`);
   saveState();
@@ -605,6 +632,7 @@ function rejectDraft(id) {
   const [d] = state.drafts.splice(idx, 1);
   d.status = "REJECTED";
   d.reject_reason = reason;
+  state.fatigue = clamp(state.fatigue + 3, 0, 100);
   pushNotionOutbox("LOG_REJECTED", { title: d.title, reason });
   addLog(`Rejected (${reason}): ${d.title}`);
   saveState();
@@ -615,7 +643,13 @@ function completeQuest(id) {
   if (idx === -1) return;
   const [q] = state.activeQuests.splice(idx, 1);
   state.xp += q.xp_reward;
-  state.pillarsScore[q.pillar] = Math.min(100, (state.pillarsScore[q.pillar] || 50) + 2);
+  state.completedCount += 1;
+  state.fatigue = clamp(state.fatigue + 5, 0, 100);
+  state.mp = clamp(state.mp - 5, 0, 100);
+  state.pillarsScore[q.pillar] = clamp((state.pillarsScore[q.pillar] || 50) + 3, 0, 100);
+  if (state.classLocked && q.pillar === "SCIENCE") {
+    state.classQuest.progress = Math.min(state.classQuest.target, state.classQuest.progress + 1);
+  }
   pushNotionOutbox("COMPLETE_TASK", { notion_page_id: q.notion_page_id, xp: q.xp_reward });
   addLog(`أتممت مهمة (+${q.xp_reward} XP): ${q.title}`);
   saveState();
@@ -631,14 +665,18 @@ function buyMarket(id) {
     return;
   }
   state.xp -= m.costDh * 10;
+  state.fatigue = clamp(state.fatigue - 18, 0, 100);
+  state.hp = clamp(state.hp + 12, 0, 100);
+  state.mp = clamp(state.mp + 15, 0, 100);
   pushNotionOutbox("MARKET_REDEEM", { item: m.title, costDh: m.costDh });
-  addLog(`اقتناء مكافأة: ${m.title} (-${m.costDh} DH)`);
+  addLog(`اقتناء مكافأة: ${m.title} (-${m.costDh} DH) + استرجاع طاقة`);
   saveState();
 }
 
 // JSON Import / Export
 document.getElementById("loadSampleJsonBtn").addEventListener("click", () => {
   document.getElementById("importJsonBox").value = JSON.stringify({
+    status_delta: { xp: 40, hp: 5, mp: 10, fatigue: -8 },
     drafts: [
       { title: "تلخيص 10 أسئلة QCM من Gemini", source_type: "Theory", pillar: "SCIENCE", sub_module: "Médecine", xp_reward: 50, est_minutes: 25, why_now: "إدخال سريع" }
     ]
@@ -648,6 +686,12 @@ document.getElementById("loadSampleJsonBtn").addEventListener("click", () => {
 document.getElementById("applyJsonBtn").addEventListener("click", () => {
   try {
     const data = JSON.parse(document.getElementById("importJsonBox").value);
+    if (data.status_delta) {
+      state.xp = Math.max(0, state.xp + (Number(data.status_delta.xp) || 0));
+      state.hp = clamp(state.hp + (Number(data.status_delta.hp) || 0), 0, 100);
+      state.mp = clamp(state.mp + (Number(data.status_delta.mp) || 0), 0, 100);
+      state.fatigue = clamp(state.fatigue + (Number(data.status_delta.fatigue) || 0), 0, 100);
+    }
     if (Array.isArray(data.drafts)) {
       data.drafts.forEach(item => {
         state.drafts.unshift({
@@ -662,9 +706,11 @@ document.getElementById("applyJsonBtn").addEventListener("click", () => {
           ceo_note: "", mentor_revision: "", status: "DRAFT", reject_reason: null, notion_page_id: null
         });
       });
-      addLog(`تم استيراد ${data.drafts.length} Drafts بنجاح.`);
-      saveState();
+      addLog(`تم تطبيق JSON وتحديث الحالة تلقائياً (${data.drafts.length} Drafts).`);
+    } else {
+      addLog("تم تطبيق تحديث الحالة من JSON.");
     }
+    saveState();
   } catch {
     addLog("JSON غير صالح.");
     saveState();
@@ -735,7 +781,9 @@ function drawRadar() {
 }
 
 function renderAll() {
+  recomputeDerivedStats();
   const wallet = Math.floor(state.xp / 10);
+
   document.getElementById("topStats").innerHTML = `
     <div class="chip">LV <strong>${state.level}</strong></div>
     <div class="chip">CLASS <strong>${state.className}</strong></div>
@@ -744,16 +792,17 @@ function renderAll() {
     <div class="chip">HP/MP/FAT <strong>${state.hp}/${state.mp}/${state.fatigue}</strong></div>
   `;
 
+  document.getElementById("autoStatusGrid").innerHTML = `
+    <div class="metric-box"><small>LEVEL</small><strong>${state.level}</strong></div>
+    <div class="metric-box"><small>CLASS</small><strong>${state.className}</strong></div>
+    <div class="metric-box"><small>TITLE</small><strong>${state.title}</strong></div>
+    <div class="metric-box"><small>XP / WALLET</small><strong>${state.xp} (${wallet} DH)</strong></div>
+    <div class="metric-box"><small>HP / MP</small><strong>${state.hp} / ${state.mp}</strong></div>
+    <div class="metric-box"><small>FATIGUE</small><strong>${state.fatigue}%</strong></div>
+  `;
+
   document.getElementById("classLockBanner").classList.toggle("hidden", !state.classLocked);
   document.getElementById("classQuestText").textContent = `${state.classQuest.title} (${state.classQuest.progress}/${state.classQuest.target})`;
-
-  document.getElementById("lvlInput").value = state.level;
-  document.getElementById("classInput").value = state.className;
-  document.getElementById("titleInput").value = state.title;
-  document.getElementById("xpInput").value = state.xp;
-  document.getElementById("hpInput").value = state.hp;
-  document.getElementById("mpInput").value = state.mp;
-  document.getElementById("fatigueInput").value = state.fatigue;
 
   document.getElementById("systemChat").innerHTML = state.systemChat.map(m => `
     <div class="msg ${m.role === "user" ? "user" : ""}"><strong>${m.role === "user" ? "أنت" : "SYSTEM"}:</strong> ${m.text}</div>
@@ -837,7 +886,7 @@ function renderAll() {
   document.getElementById("exportJsonBox").value = JSON.stringify({
     version: "v2.4",
     target: "NOTION_ONLY",
-    status: { level: state.level, xp: state.xp, hp: state.hp, mp: state.mp, fatigue: state.fatigue },
+    status: { level: state.level, className: state.className, title: state.title, xp: state.xp, hp: state.hp, mp: state.mp, fatigue: state.fatigue },
     pillarsScore: state.pillarsScore,
     subPillars: state.subPillars,
     outbox: state.outbox
