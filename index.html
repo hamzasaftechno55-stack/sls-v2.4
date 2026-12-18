@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYSTEM v2.4 — Solo Leveling Console</title>
+  <title>SYSTEM v2.4 — Fresh Start</title>
   <style>
     :root {
       --bg: #070b14;
@@ -44,12 +44,6 @@
       border-radius: 10px; padding: 6px 10px; font-size: .84rem;
     }
     .chip strong { color: var(--accent); }
-    .alert-lock {
-      background: rgba(239,68,68,.14); border: 1px solid rgba(239,68,68,.55);
-      color: #fecaca; border-radius: 12px; padding: 10px 14px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      font-size: .88rem;
-    }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .tab {
       background: var(--panel); border: 1px solid var(--line); color: var(--muted);
@@ -99,10 +93,6 @@
       font-size: .75rem; padding: 3px 8px; border-radius: 999px;
       border: 1px solid var(--line); background: var(--panel-2); color: var(--accent-2);
     }
-    .pill.theory { border-color: #60a5fa; color: #93c5fd; }
-    .pill.adaptive { border-color: #f59e0b; color: #fcd34d; }
-    .pill.locked { border-color: var(--danger); color: #fca5a5; }
-    .pill.unlocked { border-color: var(--ok); color: #86efac; }
     .draft-card, .sub-card {
       border: 1px solid #2b4c82; background: linear-gradient(180deg, #0f1b31, #0b1324);
       border-radius: 12px; padding: 12px; display: grid; gap: 8px;
@@ -113,7 +103,6 @@
     .log { max-height: 220px; overflow: auto; display: grid; gap: 6px; font-size: .83rem; }
     .log-item { background: var(--panel-2); border-right: 3px solid var(--accent); padding: 7px 10px; border-radius: 7px; }
     canvas { width: 100%; max-width: 340px; height: 245px; margin: 0 auto; display: block; }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -121,29 +110,21 @@
   <header class="topbar">
     <div class="brand">
       <h1>SYSTEM — v2.4</h1>
-      <small>Auto-Computed Status • Dynamic Sub-Pillars • Notion-Only Sync</small>
+      <small id="dayMeta">Fresh Start • Daily Reset @ 00:00</small>
     </div>
     <div class="stats-strip" id="topStats"></div>
   </header>
 
-  <div class="alert-lock" id="classLockBanner">
-    <div>
-      <strong>قفل الترقية (Class Quest):</strong>
-      <span id="classQuestText"></span>
-    </div>
-    <button class="ok" id="completeClassQuestBtn">تأكيد إتمام Class Quest (AI ترقية)</button>
-  </div>
-
   <nav class="tabs" id="tabs">
-    <button class="tab active" data-tab="status">1. STATUS (الرئيسية)</button>
-    <button class="tab" data-tab="pillars">2. PILLARS (الفروع)</button>
-    <button class="tab" data-tab="mentor">3. MENTOR (تفاوض)</button>
+    <button class="tab active" data-tab="status">1. STATUS</button>
+    <button class="tab" data-tab="pillars">2. PILLARS</button>
+    <button class="tab" data-tab="mentor">3. MENTOR</button>
     <button class="tab" data-tab="quests">4. QUESTS</button>
     <button class="tab" data-tab="skills">5. SKILLS & MARKET</button>
-    <button class="tab" data-tab="notion">6. NOTION / JSON</button>
+    <button class="tab" data-tab="notion">6. NOTION & GEMINI</button>
   </nav>
 
-  <!-- 1. STATUS (READ-ONLY AUTO-COMPUTED BY SYSTEM AI) -->
+  <!-- 1. STATUS -->
   <section class="view active" id="view-status">
     <div class="grid-2">
       <div class="card">
@@ -153,30 +134,30 @@
         </div>
         <canvas id="radarCanvas" width="340" height="245"></canvas>
         <div class="grid-3" id="autoStatusGrid"></div>
-        <small style="color:var(--muted);">ما كاينش تعديل يدوي للـ Status: السيستيم كيحسب LEVEL، CLASS، TITLE، XP، HP، MP، وFATIGUE من المهام والـ JSON.</small>
+        <div class="row">
+          <button class="ghost" id="manualDailyResetBtn">تصفير يومي الآن (بحال 00:00)</button>
+        </div>
       </div>
 
       <div class="card">
-        <h2>System Mentor Chat (توازن عام + تحديث الحالة)</h2>
+        <h2>System Mentor Chat</h2>
         <div class="chat-box" id="systemChat"></div>
         <div class="row">
-          <input id="systemChatInput" placeholder="سول السيستيم أو أرسل تقرير يومي (مثال: درت garde وعييت)..." />
+          <input id="systemChatInput" placeholder="سول السيستيم أو سجّل تقرير يومي..." />
           <button id="sendSystemChatBtn">إرسال</button>
           <button class="ok" id="promoteChatToDraftBtn">→ Draft</button>
         </div>
-        <small style="color:var(--muted);">Notion كيتعامل مع السيت بوحدو عبر Outbox/JSON؛ Gemini كيبقى أداة خارجية للمصادر والشاط.</small>
       </div>
     </div>
     <div class="grid-5" id="statusPillarsSummary"></div>
   </section>
 
-  <!-- 2. PILLARS & DYNAMIC SUB-PILLARS -->
+  <!-- 2. PILLARS -->
   <section class="view" id="view-pillars">
     <div class="card">
-      <h2>Dashboard — 5 Pillars (برك على أي ركيزة لفتح فروعها)</h2>
+      <h2>Dashboard — 5 Pillars</h2>
       <div class="grid-5" id="pillarsSelector"></div>
     </div>
-
     <div class="grid-2">
       <div class="card">
         <div class="row">
@@ -185,15 +166,14 @@
         </div>
         <div id="subPillarsList" class="grid-2"></div>
       </div>
-
       <div class="card">
-        <h2>إضافة / تعديل Sub-Pillar ديناميكي</h2>
+        <h2>إضافة / تعديل Sub-Pillar</h2>
         <input id="subEditId" type="hidden" />
-        <div><label>اسم الفرع (Sub-Pillar)</label><input id="subName" placeholder="مثال: Médecine / Cardio / AI" /></div>
-        <div><label>حساب مرجعي / ملاحظة (للتذكير فقط)</label><input id="subAccount" placeholder="مثال: حساب الطب / NotebookLM" /></div>
-        <div><label>رابط NotebookLM أو Gemini (اختياري)</label><input id="subLink" placeholder="https://..." /></div>
+        <div><label>اسم الفرع</label><input id="subName" placeholder="مثال: Médecine / Cardio / AI" /></div>
+        <div><label>حساب مرجعي</label><input id="subAccount" placeholder="مثال: حساب الطب" /></div>
+        <div><label>رابط NotebookLM / Gemini</label><input id="subLink" placeholder="https://..." /></div>
         <div class="grid-2">
-          <div><label>الوزن / الأولوية (1-100)</label><input id="subWeight" type="number" min="1" max="100" value="50" /></div>
+          <div><label>الوزن (1-100)</label><input id="subWeight" type="number" min="1" max="100" value="50" /></div>
           <div><label>الحالة</label>
             <select id="subStatus">
               <option value="Active">Active</option>
@@ -202,7 +182,7 @@
             </select>
           </div>
         </div>
-        <div><label>ملخص آخر تقدم (Digest)</label><textarea id="subDigest" placeholder="شنو آخر نقطة وصلتي ليها فهاد الفرع؟"></textarea></div>
+        <div><label>ملخص التقدم</label><textarea id="subDigest" placeholder="فارغ في البداية..."></textarea></div>
         <div class="row">
           <button class="ok" id="saveSubBtn">حفظ الفرع</button>
           <button class="ghost" id="clearSubFormBtn">تفريغ</button>
@@ -211,21 +191,18 @@
     </div>
   </section>
 
-  <!-- 3. MENTOR NEGOTIATION -->
+  <!-- 3. MENTOR -->
   <section class="view" id="view-mentor">
     <div class="card">
       <div class="row">
-        <h2>بطاقات المهام التفاوضية (DRAFT TASK CARDS)</h2>
-        <div class="row">
-          <button id="generateDraftBtn">+ توليد Draft</button>
-          <span class="pill" id="draftCountPill">0 Drafts</span>
-        </div>
+        <h2>DRAFT TASK CARDS</h2>
+        <button id="generateDraftBtn">+ توليد Draft</button>
       </div>
       <div id="draftList" class="grid-2"></div>
     </div>
   </section>
 
-  <!-- 4. ACTIVE QUESTS -->
+  <!-- 4. QUESTS -->
   <section class="view" id="view-quests">
     <div class="card">
       <h2>ACTIVE QUESTS</h2>
@@ -237,8 +214,8 @@
   <section class="view" id="view-skills">
     <div class="grid-2">
       <div class="card">
-        <h2>Clinical Diagnostic (4 مراحل)</h2>
-        <div id="diagnosticStages" class="log"></div>
+        <h2>Skills & Hidden Classes (تُفتح بالعمل)</h2>
+        <div id="skillsList" class="log"></div>
         <h3>Hidden Classes</h3>
         <div id="hiddenClassesList" class="log"></div>
       </div>
@@ -252,25 +229,28 @@
     </div>
   </section>
 
-  <!-- 6. NOTION / JSON -->
+  <!-- 6. NOTION & GEMINI -->
   <section class="view" id="view-notion">
     <div class="grid-2">
       <div class="card">
-        <h2>System AI / JSON Drop (تحديث تلقائي للحالة والمهام)</h2>
-        <textarea id="importJsonBox" style="direction:ltr;text-align:left;" placeholder='{"status_delta":{"xp":40,"fatigue":-10},"drafts":[{"title":"...","pillar":"SCIENCE","xp_reward":50}]}'></textarea>
-        <div class="row">
-          <button class="ok" id="applyJsonBtn">Apply JSON to System</button>
-          <button class="ghost" id="loadSampleJsonBtn">مثال JSON</button>
-        </div>
+        <h2>Gemini Bridge (Prompt ← JSON Drop)</h2>
+        <label>Prompt جاهز تنسخو لـ Gemini باش يرجع ليك JSON</label>
+        <textarea id="geminiPromptBox" readonly style="direction:ltr;text-align:left;min-height:95px;"></textarea>
+        <button id="copyGeminiPromptBtn">Copy Gemini Prompt</button>
+        <label>لصق JSON من Gemini ثم Apply</label>
+        <textarea id="importJsonBox" style="direction:ltr;text-align:left;" placeholder='{"status_delta":{"xp":20},"drafts":[]}'></textarea>
+        <button class="ok" id="applyJsonBtn">Apply JSON to System</button>
       </div>
 
       <div class="card">
-        <h2>Notion Outbox Queue (فقط Notion ↔ السيت)</h2>
-        <textarea id="exportJsonBox" readonly style="direction:ltr;text-align:left;min-height:170px;"></textarea>
+        <h2>Notion Outbox (Notion ↔ السيت فقط)</h2>
+        <label>Notion Webhook / Bridge URL (اختياري)</label>
+        <input id="notionWebhookInput" placeholder="https://..." />
+        <textarea id="exportJsonBox" readonly style="direction:ltr;text-align:left;min-height:150px;"></textarea>
         <div class="row">
           <button id="copyOutboxBtn">Copy Outbox</button>
-          <button id="downloadHtmlStateBtn">Download State JSON</button>
-          <button class="danger" id="resetSystemBtn">Reset</button>
+          <button id="downloadOutboxBtn">Download JSON</button>
+          <button class="danger" id="resetZeroBtn">تصفير كامل (0)</button>
         </div>
       </div>
     </div>
@@ -282,120 +262,94 @@
 </div>
 
 <script>
-const STORAGE_KEY = "SYSTEM_V2_4_AUTO_STATE";
+const STORAGE_KEY = "SYSTEM_V2_4_FRESH_STATE";
 const PILLARS = ["SCIENCE", "MONEY", "PHYSIQUE", "SOUL", "SOCIAL"];
 
-const DEFAULT_STATE = {
-  level: 7,
-  xp: 640,
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+const ZERO_STATE = {
+  lastResetDay: todayKey(),
+  notionWebhook: "",
+  level: 1,
+  xp: 0,
   completedCount: 0,
-  className: "Extern / Clinical Strategist",
-  title: "Top Medical Observer",
-  classLocked: true,
-  classQuest: { title: "إتمام 10 ملاحظات سريرية متكاملة", progress: 6, target: 10 },
-  hp: 82,
-  mp: 74,
-  fatigue: 35,
+  className: "Unranked",
+  title: "Unranked",
+  hp: 100,
+  mp: 100,
+  fatigue: 0,
   selectedPillar: "SCIENCE",
-  pillarsScore: { SCIENCE: 72, MONEY: 48, PHYSIQUE: 60, SOUL: 66, SOCIAL: 54 },
-  subPillars: {
-    SCIENCE: [
-      { id: "sp_med", name: "Médecine (معزولة)", account: "حساب الطب", link: "", weight: 80, status: "Focus", digest: "تركيز على Clinical Diagnostic وQCM." },
-      { id: "sp_ai", name: "AI & Systems", account: "مشاريع التقنية", link: "", weight: 45, status: "Active", digest: "تطوير PWA وربط Notion." }
-    ],
-    MONEY: [
-      { id: "sp_bud", name: "Budget & 10XP=1DH", account: "المالية", link: "", weight: 50, status: "Active", digest: "ضبط المصاريف الشهرية." }
-    ],
-    PHYSIQUE: [
-      { id: "sp_fit", name: "Training & Recovery", account: "اللياقة", link: "", weight: 60, status: "Active", digest: "حفاظ على HP وتخفيض Fatigue." }
-    ],
-    SOUL: [
-      { id: "sp_mind", name: "Focus & Calm", account: "الذات", link: "", weight: 55, status: "Active", digest: "تدوين يومي قصير." }
-    ],
-    SOCIAL: [
-      { id: "sp_net", name: "Mentors & Peers", account: "الشبكة", link: "", weight: 50, status: "Active", digest: "متابعة مع الأساتذة والزملاء." }
-    ]
-  },
-  systemChat: [
-    { role: "system", text: "System Mentor جاهز. الحالة (LEVEL/CLASS/TITLE/HP/MP/FATIGUE) كتبدّل أوتوماتيكياً حسب الداتا بلا تدخل يدوي." }
-  ],
-  drafts: [
-    {
-      id: "d_init_1",
-      title: "مراجعة Red Flags لـ Chest Pain / Dyspnée",
-      source_type: "Adaptive",
-      pillar: "SCIENCE",
-      sub_module: "Médecine",
-      xp_reward: 60,
-      est_minutes: 30,
-      why_now: "تعزيز الدقة السريرية قبل الـ Garde",
-      ceo_note: "",
-      mentor_revision: "",
-      status: "DRAFT",
-      reject_reason: null,
-      notion_page_id: null
-    }
-  ],
+  pillarsScore: { SCIENCE: 0, MONEY: 0, PHYSIQUE: 0, SOUL: 0, SOCIAL: 0 },
+  subPillars: { SCIENCE: [], MONEY: [], PHYSIQUE: [], SOUL: [], SOCIAL: [] },
+  systemChat: [{ role: "system", text: "بداية نظيفة (Level 1, 0 XP). ضيف فروعك أو صيفط JSON من Gemini." }],
+  drafts: [],
   activeQuests: [],
   outbox: [],
-  diagnosticStages: [
-    { stage: "1. استجواب وفحص", desc: "Anamnèse + ثوابت كاملة", done: true },
-    { stage: "2. فرضيات وتفريق", desc: "Diagnostic différentiel + Red Flags", done: true },
-    { stage: "3. تأكيد واستبعاد", desc: "تحاليل/إشاعات مبررة", done: false },
-    { stage: "4. قرار علاجي", desc: "خطة علاجية ومتابعة", done: false }
-  ],
-  hiddenClasses: [
-    { name: "Clinical AI Architect", req: "SCIENCE + AI", unlocked: false },
-    { name: "Field Systems Medic", req: "Extern + System Design", unlocked: true }
-  ],
+  skills: [],
+  hiddenClasses: [],
   market: [
-    { id: "m1", title: "قهوة مختصة + راحة 30 دقيقة", costDh: 35 },
-    { id: "m2", title: "عشاء خارج المنزل", costDh: 120 },
-    { id: "m3", title: "أداة أو كتاب تقني", costDh: 250 }
+    { id: "m1", title: "استراحة قصيرة", costDh: 20 },
+    { id: "m2", title: "مكافأة أسبوعية", costDh: 100 }
   ],
-  logs: ["[INIT] SYSTEM v2.4 (Auto Status) جاهز."]
+  logs: ["[INIT] Fresh Start v2.4 جاهز."]
 };
 
 let state = loadState();
 
+function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_STATE);
+    if (!raw) return structuredClone(ZERO_STATE);
     const parsed = JSON.parse(raw);
     return {
-      ...structuredClone(DEFAULT_STATE),
+      ...structuredClone(ZERO_STATE),
       ...parsed,
-      pillarsScore: { ...DEFAULT_STATE.pillarsScore, ...(parsed.pillarsScore || {}) },
-      subPillars: { ...DEFAULT_STATE.subPillars, ...(parsed.subPillars || {}) }
+      pillarsScore: { ...ZERO_STATE.pillarsScore, ...(parsed.pillarsScore || {}) },
+      subPillars: { ...ZERO_STATE.subPillars, ...(parsed.subPillars || {}) }
     };
   } catch {
-    return structuredClone(DEFAULT_STATE);
+    return structuredClone(ZERO_STATE);
   }
 }
 
-function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+function checkDailyMidnightReset(force = false) {
+  const today = todayKey();
+  if (force || state.lastResetDay !== today) {
+    pushNotionOutbox("DAILY_ARCHIVE", {
+      day: state.lastResetDay,
+      xp: state.xp,
+      completedCount: state.completedCount,
+      pillarsScore: state.pillarsScore
+    });
+    state.fatigue = 0;
+    state.hp = clamp(state.hp + 15, 0, 100);
+    state.mp = 100;
+    state.lastResetDay = today;
+    addLog(force ? "تصفير يومي يدوي (Fatigue=0, MP=100)." : "تصفير تلقائي مع 00:00 (Fatigue=0, MP=100).");
+  }
+}
 
 function recomputeDerivedStats() {
-  const computedLevel = Math.max(1, Math.floor(state.xp / 100) + 1);
-  state.level = Math.max(state.level, computedLevel);
+  state.level = Math.max(1, Math.floor(state.xp / 100) + 1);
+  if (state.xp === 0 && state.completedCount === 0) {
+    state.title = "Unranked";
+    state.className = "Unranked";
+    return;
+  }
+  const top = Object.entries(state.pillarsScore).sort((a,b) => b[1]-a[1])[0];
+  state.title = top && top[1] > 0 ? `${top[0]} Initiate` : "Observer";
+  state.className = state.fatigue >= 75 ? "Overloaded (Recovery)" : `Rank ${Math.min(5, Math.ceil(state.level/2))}`;
 
-  const topPillar = Object.entries(state.pillarsScore).sort((a, b) => b[1] - a[1])[0]?.[0] || "SCIENCE";
-  const titleMap = {
-    SCIENCE: state.completedCount >= 5 ? "Clinical Strategist" : "Top Medical Observer",
-    MONEY: "Resource Architect",
-    PHYSIQUE: "Endurance Vanguard",
-    SOUL: "Calm Operator",
-    SOCIAL: "Field Connector"
-  };
-  state.title = titleMap[topPillar] || "System Operator";
-
-  if (!state.classLocked) {
-    state.className = "Clinical AI Architect";
-  } else if (state.fatigue >= 75) {
-    state.className = "Overloaded Extern (Recovery)";
-  } else {
-    state.className = "Extern / Clinical Strategist";
+  if (state.completedCount >= 1 && !state.skills.includes("First Execution")) {
+    state.skills.push("First Execution");
+  }
+  if (state.completedCount >= 5 && !state.hiddenClasses.includes("Field Operator")) {
+    state.hiddenClasses.push("Field Operator");
   }
 }
 
@@ -412,16 +366,9 @@ function addLog(msg) {
 }
 
 function pushNotionOutbox(action, payload) {
-  state.outbox.push({
-    id: "nb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    target: "NOTION",
-    action,
-    payload,
-    ts: new Date().toISOString()
-  });
+  state.outbox.push({ id: "nb_" + Date.now() + "_" + Math.random().toString(36).slice(2,5), target: "NOTION", action, payload, ts: new Date().toISOString() });
 }
 
-// Navigation
 document.querySelectorAll(".tab").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
@@ -432,80 +379,46 @@ document.querySelectorAll(".tab").forEach(btn => {
   });
 });
 
-document.getElementById("completeClassQuestBtn").addEventListener("click", () => {
-  state.classQuest.progress = state.classQuest.target;
-  state.classLocked = false;
-  state.xp += 120;
-  const hc = state.hiddenClasses.find(h => h.name === "Clinical AI Architect");
-  if (hc) hc.unlocked = true;
-  pushNotionOutbox("CLASS_UNLOCKED", { className: "Clinical AI Architect", xpBonus: 120 });
-  addLog("System AI فتح Class جديدة: Clinical AI Architect (+120 XP).");
+document.getElementById("manualDailyResetBtn").addEventListener("click", () => {
+  checkDailyMidnightReset(true);
   saveState();
 });
 
-// System chat (updates fatigue/telemetry lightly from context)
 document.getElementById("sendSystemChatBtn").addEventListener("click", () => {
   const input = document.getElementById("systemChatInput");
   const text = input.value.trim();
   if (!text) return;
   state.systemChat.push({ role: "user", text });
-
-  if (/garde|عييت|تعب|fatigue|مرهق/i.test(text)) {
-    state.fatigue = clamp(state.fatigue + 12, 0, 100);
-    state.hp = clamp(state.hp - 6, 0, 100);
-  } else if (/راحة|نمت|استرجاع/i.test(text)) {
-    state.fatigue = clamp(state.fatigue - 15, 0, 100);
-    state.hp = clamp(state.hp + 10, 0, 100);
+  if (/تعب|عييت|fatigue|garde/i.test(text)) {
+    state.fatigue = clamp(state.fatigue + 10, 0, 100);
+    state.hp = clamp(state.hp - 5, 0, 100);
   }
-
-  const lowest = Object.entries(state.pillarsScore).sort((a, b) => a[1] - b[1])[0];
-  state.systemChat.push({
-    role: "system",
-    text: `تم تحليل الرسالة وتحديث الحالة تلقائياً (HP ${state.hp} / FATIGUE ${state.fatigue}%). أقل ركيزة: ${lowest[0]} (${lowest[1]}%).`
-  });
+  state.systemChat.push({ role: "system", text: `تم التسجيل. الحالة الحالية: LV ${state.level} | HP ${state.hp} | MP ${state.mp} | FAT ${state.fatigue}%.` });
   input.value = "";
   saveState();
 });
 
 document.getElementById("promoteChatToDraftBtn").addEventListener("click", () => {
-  const lastUser = [...state.systemChat].reverse().find(m => m.role === "user");
-  const title = lastUser ? lastUser.text.slice(0, 80) : "مهمة مقترحة من System Mentor";
+  const last = [...state.systemChat].reverse().find(m => m.role === "user");
   state.drafts.unshift({
     id: "d_" + Date.now(),
-    title,
-    source_type: "Adaptive",
-    pillar: state.selectedPillar || "SCIENCE",
-    sub_module: "System Chat",
-    xp_reward: 50,
-    est_minutes: 30,
-    why_now: "محوّلة مباشرة من شاط السيستيم",
-    ceo_note: "",
-    mentor_revision: "",
-    status: "DRAFT",
-    reject_reason: null,
-    notion_page_id: null
+    title: last ? last.text.slice(0, 80) : "مهمة جديدة",
+    pillar: state.selectedPillar,
+    sub_module: "General",
+    xp_reward: 30,
+    est_minutes: 25,
+    status: "DRAFT"
   });
-  addLog(`تحويل رسالة لـ Draft: ${title}`);
+  addLog("تحويل رسالة لـ Draft.");
   saveState();
 });
 
-// Dynamic Sub-Pillars CRUD
-function selectPillar(p) {
-  state.selectedPillar = p;
-  clearSubForm();
-  saveState();
-}
-
+function selectPillar(p) { state.selectedPillar = p; saveState(); }
 function clearSubForm() {
-  document.getElementById("subEditId").value = "";
-  document.getElementById("subName").value = "";
-  document.getElementById("subAccount").value = "";
-  document.getElementById("subLink").value = "";
+  ["subEditId","subName","subAccount","subLink","subDigest"].forEach(id => document.getElementById(id).value = "");
   document.getElementById("subWeight").value = "50";
   document.getElementById("subStatus").value = "Active";
-  document.getElementById("subDigest").value = "";
 }
-
 document.getElementById("clearSubFormBtn").addEventListener("click", clearSubForm);
 
 document.getElementById("saveSubBtn").addEventListener("click", () => {
@@ -524,18 +437,16 @@ document.getElementById("saveSubBtn").addEventListener("click", () => {
   };
   const list = state.subPillars[p] || [];
   const idx = list.findIndex(x => x.id === editId);
-  if (idx >= 0) list[idx] = item;
-  else list.unshift(item);
+  if (idx >= 0) list[idx] = item; else list.unshift(item);
   state.subPillars[p] = list;
-  pushNotionOutbox("UPSERT_SUB_PILLAR", { pillar: p, subPillar: item });
-  addLog(`حفظ Sub-Pillar في ${p}: ${name}`);
+  pushNotionOutbox("UPSERT_SUB_PILLAR", { pillar: p, item });
+  addLog(`حفظ فرع ${name} في ${p}.`);
   clearSubForm();
   saveState();
 });
 
 function editSubPillar(id) {
-  const p = state.selectedPillar;
-  const item = (state.subPillars[p] || []).find(x => x.id === id);
+  const item = (state.subPillars[state.selectedPillar] || []).find(x => x.id === id);
   if (!item) return;
   document.getElementById("subEditId").value = item.id;
   document.getElementById("subName").value = item.name;
@@ -547,140 +458,68 @@ function editSubPillar(id) {
 }
 
 function deleteSubPillar(id) {
-  const p = state.selectedPillar;
-  state.subPillars[p] = (state.subPillars[p] || []).filter(x => x.id !== id);
-  pushNotionOutbox("DELETE_SUB_PILLAR", { pillar: p, id });
-  addLog(`حذف Sub-Pillar من ${p}`);
+  state.subPillars[state.selectedPillar] = (state.subPillars[state.selectedPillar] || []).filter(x => x.id !== id);
+  pushNotionOutbox("DELETE_SUB_PILLAR", { pillar: state.selectedPillar, id });
   saveState();
 }
 
 function subToDraft(id) {
-  const p = state.selectedPillar;
-  const item = (state.subPillars[p] || []).find(x => x.id === id);
+  const item = (state.subPillars[state.selectedPillar] || []).find(x => x.id === id);
   if (!item) return;
-  state.drafts.unshift({
-    id: "d_" + Date.now(),
-    title: `جلسة ${item.name} (${item.status})`,
-    source_type: "Theory",
-    pillar: p,
-    sub_module: item.name,
-    xp_reward: 60,
-    est_minutes: 35,
-    why_now: item.digest || "تقدم مباشر في الفرع",
-    ceo_note: "",
-    mentor_revision: "",
-    status: "DRAFT",
-    reject_reason: null,
-    notion_page_id: null
-  });
-  addLog(`توليد Draft من الفرع: ${item.name}`);
+  state.drafts.unshift({ id: "d_" + Date.now(), title: item.name, pillar: state.selectedPillar, sub_module: item.name, xp_reward: 40, est_minutes: 30, status: "DRAFT" });
+  addLog(`Draft من فرع ${item.name}.`);
   saveState();
 }
 
-// Mentor Drafts
 document.getElementById("generateDraftBtn").addEventListener("click", () => {
-  const p = state.selectedPillar || "SCIENCE";
-  const subs = state.subPillars[p] || [];
-  const sub = subs[0]?.name || "General";
-  state.drafts.unshift({
-    id: "d_" + Date.now(),
-    title: `مراجعة مركزة — ${sub}`,
-    source_type: state.drafts.length % 2 === 0 ? "Theory" : "Adaptive",
-    pillar: p,
-    sub_module: sub,
-    xp_reward: 55,
-    est_minutes: 30,
-    why_now: "موازنة Theory وAdaptive",
-    ceo_note: "",
-    mentor_revision: "",
-    status: "DRAFT",
-    reject_reason: null,
-    notion_page_id: null
-  });
-  addLog(`توليد Draft جديد في ${p}`);
+  const p = state.selectedPillar;
+  const sub = state.subPillars[p]?.[0]?.name || "General";
+  state.drafts.unshift({ id: "d_" + Date.now(), title: `مهمة ${p} — ${sub}`, pillar: p, sub_module: sub, xp_reward: 35, est_minutes: 25, status: "DRAFT" });
   saveState();
 });
 
-function reviseDraft(id) {
-  const d = state.drafts.find(x => x.id === id);
-  if (!d) return;
-  const note = (document.getElementById("note_" + id)?.value || "").trim();
-  d.ceo_note = note;
-  d.status = "NEGOTIATING";
-  d.est_minutes = /30|قصير|checklist/i.test(note) ? 25 : d.est_minutes;
-  d.mentor_revision = note ? `تم التعديل حسب ملاحظتك: ${note}` : "أضف ملاحظتك في CEO Note.";
-  saveState();
-}
-
 function approveDraft(id) {
-  const idx = state.drafts.findIndex(x => x.id === id);
-  if (idx === -1) return;
-  const [d] = state.drafts.splice(idx, 1);
-  d.status = "APPROVED";
-  d.notion_page_id = "notion_" + Date.now().toString(36);
+  const i = state.drafts.findIndex(x => x.id === id);
+  if (i === -1) return;
+  const [d] = state.drafts.splice(i, 1);
   state.activeQuests.unshift(d);
-  state.mp = clamp(state.mp - 4, 0, 100);
-  pushNotionOutbox("CREATE_TASK", d);
-  addLog(`Approved → Quests: ${d.title}`);
+  pushNotionOutbox("APPROVE_DRAFT", d);
   saveState();
 }
 
 function rejectDraft(id) {
-  const idx = state.drafts.findIndex(x => x.id === id);
-  if (idx === -1) return;
-  const reason = document.getElementById("reason_" + id)?.value || "Wrong timing";
-  const [d] = state.drafts.splice(idx, 1);
-  d.status = "REJECTED";
-  d.reject_reason = reason;
-  state.fatigue = clamp(state.fatigue + 3, 0, 100);
-  pushNotionOutbox("LOG_REJECTED", { title: d.title, reason });
-  addLog(`Rejected (${reason}): ${d.title}`);
+  state.drafts = state.drafts.filter(x => x.id !== id);
   saveState();
 }
 
 function completeQuest(id) {
-  const idx = state.activeQuests.findIndex(x => x.id === id);
-  if (idx === -1) return;
-  const [q] = state.activeQuests.splice(idx, 1);
+  const i = state.activeQuests.findIndex(x => x.id === id);
+  if (i === -1) return;
+  const [q] = state.activeQuests.splice(i, 1);
   state.xp += q.xp_reward;
   state.completedCount += 1;
   state.fatigue = clamp(state.fatigue + 5, 0, 100);
   state.mp = clamp(state.mp - 5, 0, 100);
-  state.pillarsScore[q.pillar] = clamp((state.pillarsScore[q.pillar] || 50) + 3, 0, 100);
-  if (state.classLocked && q.pillar === "SCIENCE") {
-    state.classQuest.progress = Math.min(state.classQuest.target, state.classQuest.progress + 1);
-  }
-  pushNotionOutbox("COMPLETE_TASK", { notion_page_id: q.notion_page_id, xp: q.xp_reward });
-  addLog(`أتممت مهمة (+${q.xp_reward} XP): ${q.title}`);
+  state.pillarsScore[q.pillar] = clamp((state.pillarsScore[q.pillar] || 0) + 5, 0, 100);
+  pushNotionOutbox("COMPLETE_QUEST", q);
+  addLog(`إتمام مهمة (+${q.xp_reward} XP): ${q.title}`);
   saveState();
 }
 
 function buyMarket(id) {
   const m = state.market.find(x => x.id === id);
-  if (!m) return;
   const wallet = Math.floor(state.xp / 10);
-  if (wallet < m.costDh) {
-    addLog(`رصيدك (${wallet} DH) غير كافٍ.`);
-    saveState();
-    return;
-  }
+  if (!m || wallet < m.costDh) return;
   state.xp -= m.costDh * 10;
-  state.fatigue = clamp(state.fatigue - 18, 0, 100);
-  state.hp = clamp(state.hp + 12, 0, 100);
-  state.mp = clamp(state.mp + 15, 0, 100);
-  pushNotionOutbox("MARKET_REDEEM", { item: m.title, costDh: m.costDh });
-  addLog(`اقتناء مكافأة: ${m.title} (-${m.costDh} DH) + استرجاع طاقة`);
+  state.fatigue = clamp(state.fatigue - 15, 0, 100);
+  pushNotionOutbox("MARKET_BUY", m);
   saveState();
 }
 
-// JSON Import / Export
-document.getElementById("loadSampleJsonBtn").addEventListener("click", () => {
-  document.getElementById("importJsonBox").value = JSON.stringify({
-    status_delta: { xp: 40, hp: 5, mp: 10, fatigue: -8 },
-    drafts: [
-      { title: "تلخيص 10 أسئلة QCM من Gemini", source_type: "Theory", pillar: "SCIENCE", sub_module: "Médecine", xp_reward: 50, est_minutes: 25, why_now: "إدخال سريع" }
-    ]
-  }, null, 2);
+document.getElementById("copyGeminiPromptBtn").addEventListener("click", () => {
+  navigator.clipboard?.writeText(document.getElementById("geminiPromptBox").value);
+  addLog("تم نسخ Gemini Prompt.");
+  saveState();
 });
 
 document.getElementById("applyJsonBtn").addEventListener("click", () => {
@@ -693,28 +532,27 @@ document.getElementById("applyJsonBtn").addEventListener("click", () => {
       state.fatigue = clamp(state.fatigue + (Number(data.status_delta.fatigue) || 0), 0, 100);
     }
     if (Array.isArray(data.drafts)) {
-      data.drafts.forEach(item => {
-        state.drafts.unshift({
-          id: "d_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
-          title: item.title || "مهمة مستوردة",
-          source_type: item.source_type === "Adaptive" ? "Adaptive" : "Theory",
-          pillar: PILLARS.includes(item.pillar) ? item.pillar : "SCIENCE",
-          sub_module: item.sub_module || "Imported",
-          xp_reward: Number(item.xp_reward) || 40,
-          est_minutes: Number(item.est_minutes) || 25,
-          why_now: item.why_now || "Imported via JSON",
-          ceo_note: "", mentor_revision: "", status: "DRAFT", reject_reason: null, notion_page_id: null
-        });
-      });
-      addLog(`تم تطبيق JSON وتحديث الحالة تلقائياً (${data.drafts.length} Drafts).`);
-    } else {
-      addLog("تم تطبيق تحديث الحالة من JSON.");
+      data.drafts.forEach(item => state.drafts.unshift({
+        id: "d_" + Date.now() + "_" + Math.random().toString(36).slice(2,5),
+        title: item.title || "مهمة من Gemini",
+        pillar: PILLARS.includes(item.pillar) ? item.pillar : "SCIENCE",
+        sub_module: item.sub_module || "Gemini",
+        xp_reward: Number(item.xp_reward) || 30,
+        est_minutes: Number(item.est_minutes) || 25,
+        status: "DRAFT"
+      }));
     }
+    addLog("تم تطبيق JSON من Gemini.");
     saveState();
   } catch {
     addLog("JSON غير صالح.");
     saveState();
   }
+});
+
+document.getElementById("notionWebhookInput").addEventListener("change", e => {
+  state.notionWebhook = e.target.value.trim();
+  saveState();
 });
 
 document.getElementById("copyOutboxBtn").addEventListener("click", () => {
@@ -723,45 +561,43 @@ document.getElementById("copyOutboxBtn").addEventListener("click", () => {
   saveState();
 });
 
-document.getElementById("downloadHtmlStateBtn").addEventListener("click", () => {
+document.getElementById("downloadOutboxBtn").addEventListener("click", () => {
   const blob = new Blob([document.getElementById("exportJsonBox").value], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "system_v2_4_notion_outbox.json";
+  a.download = "notion_outbox.json";
   a.click();
 });
 
-document.getElementById("resetSystemBtn").addEventListener("click", () => {
+document.getElementById("resetZeroBtn").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
-  state = structuredClone(DEFAULT_STATE);
+  state = structuredClone(ZERO_STATE);
   renderAll();
 });
 
 function drawRadar() {
   const canvas = document.getElementById("radarCanvas");
   const ctx = canvas.getContext("2d");
-  const cx = canvas.width / 2, cy = canvas.height / 2 + 6, r = 82;
+  const cx = canvas.width/2, cy = canvas.height/2 + 6, r = 82;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-
   for (let ring = 1; ring <= 4; ring++) {
     ctx.beginPath();
     PILLARS.forEach((p, i) => {
-      const ang = (Math.PI * 2 * i) / PILLARS.length - Math.PI / 2;
-      const rr = (r * ring) / 4;
-      const x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr;
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      const ang = (Math.PI*2*i)/PILLARS.length - Math.PI/2;
+      const rr = (r*ring)/4;
+      const x = cx + Math.cos(ang)*rr, y = cy + Math.sin(ang)*rr;
+      i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
     });
     ctx.closePath();
     ctx.strokeStyle = "rgba(56,189,248,.22)";
     ctx.stroke();
   }
-
   ctx.beginPath();
   PILLARS.forEach((p, i) => {
-    const ang = (Math.PI * 2 * i) / PILLARS.length - Math.PI / 2;
-    const val = (state.pillarsScore[p] || 0) / 100;
-    const x = cx + Math.cos(ang) * r * val, y = cy + Math.sin(ang) * r * val;
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    const ang = (Math.PI*2*i)/PILLARS.length - Math.PI/2;
+    const val = (state.pillarsScore[p] || 0)/100;
+    const x = cx + Math.cos(ang)*r*val, y = cy + Math.sin(ang)*r*val;
+    i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
   });
   ctx.closePath();
   ctx.fillStyle = "rgba(56,189,248,.28)";
@@ -769,21 +605,22 @@ function drawRadar() {
   ctx.strokeStyle = "#38bdf8";
   ctx.lineWidth = 2;
   ctx.stroke();
-
   ctx.fillStyle = "#e6eef8";
   ctx.font = "11px sans-serif";
   ctx.textAlign = "center";
   PILLARS.forEach((p, i) => {
-    const ang = (Math.PI * 2 * i) / PILLARS.length - Math.PI / 2;
-    const x = cx + Math.cos(ang) * (r + 24), y = cy + Math.sin(ang) * (r + 16);
+    const ang = (Math.PI*2*i)/PILLARS.length - Math.PI/2;
+    const x = cx + Math.cos(ang)*(r+24), y = cy + Math.sin(ang)*(r+16);
     ctx.fillText(`${p} (${state.pillarsScore[p]})`, x, y);
   });
 }
 
 function renderAll() {
+  checkDailyMidnightReset(false);
   recomputeDerivedStats();
   const wallet = Math.floor(state.xp / 10);
 
+  document.getElementById("dayMeta").textContent = `Day: ${state.lastResetDay} • Daily Reset @ 00:00`;
   document.getElementById("topStats").innerHTML = `
     <div class="chip">LV <strong>${state.level}</strong></div>
     <div class="chip">CLASS <strong>${state.className}</strong></div>
@@ -801,91 +638,55 @@ function renderAll() {
     <div class="metric-box"><small>FATIGUE</small><strong>${state.fatigue}%</strong></div>
   `;
 
-  document.getElementById("classLockBanner").classList.toggle("hidden", !state.classLocked);
-  document.getElementById("classQuestText").textContent = `${state.classQuest.title} (${state.classQuest.progress}/${state.classQuest.target})`;
-
-  document.getElementById("systemChat").innerHTML = state.systemChat.map(m => `
-    <div class="msg ${m.role === "user" ? "user" : ""}"><strong>${m.role === "user" ? "أنت" : "SYSTEM"}:</strong> ${m.text}</div>
-  `).join("");
-
-  document.getElementById("statusPillarsSummary").innerHTML = PILLARS.map(p => `
-    <div class="card">
-      <div class="row"><strong>${p}</strong><span class="pill">${state.pillarsScore[p]}%</span></div>
-      <div class="bar"><i style="width:${state.pillarsScore[p]}%"></i></div>
-      <small style="color:var(--muted);">${(state.subPillars[p] || []).length} Sub-Pillars</small>
-    </div>
-  `).join("");
-
-  document.getElementById("pillarsSelector").innerHTML = PILLARS.map(p => `
-    <button class="pillar-btn ${state.selectedPillar === p ? "selected" : ""}" onclick="selectPillar('${p}')">
-      <div class="row"><strong>${p}</strong><span class="pill">${state.pillarsScore[p]}%</span></div>
-      <small style="color:var(--muted);">${(state.subPillars[p] || []).length} فروع • اضغط للفتح</small>
-    </button>
-  `).join("");
+  document.getElementById("systemChat").innerHTML = state.systemChat.map(m => `<div class="msg ${m.role==="user"?"user":""}"><strong>${m.role==="user"?"أنت":"SYSTEM"}:</strong> ${m.text}</div>`).join("");
+  document.getElementById("statusPillarsSummary").innerHTML = PILLARS.map(p => `<div class="card"><div class="row"><strong>${p}</strong><span class="pill">${state.pillarsScore[p]}%</span></div><div class="bar"><i style="width:${state.pillarsScore[p]}%"></i></div></div>`).join("");
+  document.getElementById("pillarsSelector").innerHTML = PILLARS.map(p => `<button class="pillar-btn ${state.selectedPillar===p?"selected":""}" onclick="selectPillar('${p}')"><div class="row"><strong>${p}</strong><span class="pill">${state.pillarsScore[p]}%</span></div><small style="color:var(--muted);">${(state.subPillars[p]||[]).length} فروع</small></button>`).join("");
 
   const sp = state.selectedPillar;
   document.getElementById("selectedPillarTitle").textContent = `Sub-Pillars — ${sp}`;
   document.getElementById("selectedPillarWeight").textContent = `${state.pillarsScore[sp]}%`;
-  document.getElementById("subPillarsList").innerHTML = (state.subPillars[sp] || []).map(item => `
+  document.getElementById("subPillarsList").innerHTML = (state.subPillars[sp]||[]).map(item => `
     <div class="sub-card">
       <div class="row"><strong>${item.name}</strong><span class="pill">${item.status} • W:${item.weight}</span></div>
-      <small style="color:var(--muted);">${item.account || "بدون حساب مرجعي"}</small>
-      <small>${item.digest || "بدون ملخص"}</small>
+      <small style="color:var(--muted);">${item.account || ""}</small>
+      <small>${item.digest || ""}</small>
       <div class="row">
         <button onclick="editSubPillar('${item.id}')">تعديل</button>
         <button class="ok" onclick="subToDraft('${item.id}')">→ Draft</button>
         <button class="danger" onclick="deleteSubPillar('${item.id}')">حذف</button>
       </div>
     </div>
-  `).join("") || `<p style="color:var(--muted);">لا توجد فروع بعد في ${sp}.</p>`;
+  `).join("") || `<p style="color:var(--muted);">فارغ.</p>`;
 
-  document.getElementById("draftCountPill").textContent = `${state.drafts.length} Drafts`;
   document.getElementById("draftList").innerHTML = state.drafts.map(d => `
     <div class="draft-card">
-      <div class="row"><strong>${d.title}</strong><span class="pill ${d.source_type.toLowerCase()}">${d.source_type}</span></div>
-      <small style="color:var(--muted);">${d.pillar} • ${d.sub_module} • ${d.est_minutes}m • +${d.xp_reward} XP</small>
-      ${d.mentor_revision ? `<div class="pill" style="border-radius:8px;">${d.mentor_revision}</div>` : ""}
-      <input id="note_${d.id}" value="${d.ceo_note || ""}" placeholder="CEO Note..." />
+      <div class="row"><strong>${d.title}</strong><span class="pill">${d.pillar}</span></div>
+      <small style="color:var(--muted);">${d.est_minutes}m • +${d.xp_reward} XP</small>
       <div class="row">
-        <button onclick="reviseDraft('${d.id}')">عدّل</button>
         <button class="ok" onclick="approveDraft('${d.id}')">Approve</button>
-        <select id="reason_${d.id}" style="width:auto;">
-          <option value="Wrong timing">Wrong timing</option>
-          <option value="Too hard">Too hard</option>
-          <option value="Already covered">Already covered</option>
-        </select>
         <button class="danger" onclick="rejectDraft('${d.id}')">Reject</button>
       </div>
     </div>
-  `).join("") || `<p style="color:var(--muted);">لا توجد مسودات حالياً.</p>`;
+  `).join("") || `<p style="color:var(--muted);">لا توجد مسودات.</p>`;
 
-  document.getElementById("activeQuestsList").innerHTML = state.activeQuests.map(q => `
-    <div class="card">
-      <div class="row"><strong>${q.title}</strong><span class="pill">+${q.xp_reward} XP</span></div>
-      <small style="color:var(--muted);">${q.pillar} • ${q.notion_page_id}</small>
-      <button class="ok" onclick="completeQuest('${q.id}')">إتمام</button>
-    </div>
-  `).join("") || `<p style="color:var(--muted);">لا توجد مهام نشطة.</p>`;
-
-  document.getElementById("diagnosticStages").innerHTML = state.diagnosticStages.map(s => `
-    <div class="log-item"><strong>${s.stage}</strong> — ${s.desc} <span class="pill ${s.done ? "unlocked" : "locked"}">${s.done ? "DONE" : "PENDING"}</span></div>
-  `).join("");
-
-  document.getElementById("hiddenClassesList").innerHTML = state.hiddenClasses.map(hc => `
-    <div class="log-item"><strong>${hc.name}</strong> <span class="pill ${hc.unlocked ? "unlocked" : "locked"}">${hc.unlocked ? "UNLOCKED" : "???"}</span></div>
-  `).join("");
+  document.getElementById("activeQuestsList").innerHTML = state.activeQuests.map(q => `<div class="card"><strong>${q.title}</strong><button class="ok" onclick="completeQuest('${q.id}')">إتمام (+${q.xp_reward} XP)</button></div>`).join("") || `<p style="color:var(--muted);">لا توجد مهام نشطة.</p>`;
+  document.getElementById("skillsList").innerHTML = state.skills.length ? state.skills.map(s => `<div class="log-item">${s}</div>`).join("") : `<p style="color:var(--muted);">لا توجد مهارات مفعّلة بعد.</p>`;
+  document.getElementById("hiddenClassesList").innerHTML = state.hiddenClasses.length ? state.hiddenClasses.map(h => `<div class="log-item">${h}</div>`).join("") : `<p style="color:var(--muted);">مقفلة حتى تبدأ الخدمة.</p>`;
 
   document.getElementById("walletPill").textContent = `${wallet} DH`;
-  document.getElementById("marketList").innerHTML = state.market.map(m => `
-    <div class="card">
-      <div class="row"><strong>${m.title}</strong><span class="pill">${m.costDh} DH</span></div>
-      <button onclick="buyMarket('${m.id}')">اقتناء</button>
-    </div>
-  `).join("");
+  document.getElementById("marketList").innerHTML = state.market.map(m => `<div class="card"><div class="row"><strong>${m.title}</strong><span class="pill">${m.costDh} DH</span></div><button onclick="buyMarket('${m.id}')">اقتناء</button></div>`).join("");
 
+  document.getElementById("geminiPromptBox").value = JSON.stringify({
+    instruction: "Return ONLY JSON for SYSTEM v2.4",
+    current_pillar: state.selectedPillar,
+    output_schema: { status_delta: { xp: 0, hp: 0, mp: 0, fatigue: 0 }, drafts: [{ title: "", pillar: "SCIENCE", sub_module: "", xp_reward: 30, est_minutes: 25 }] }
+  }, null, 2);
+
+  document.getElementById("notionWebhookInput").value = state.notionWebhook || "";
   document.getElementById("exportJsonBox").value = JSON.stringify({
-    version: "v2.4",
     target: "NOTION_ONLY",
+    webhook: state.notionWebhook || null,
+    day: state.lastResetDay,
     status: { level: state.level, className: state.className, title: state.title, xp: state.xp, hp: state.hp, mp: state.mp, fatigue: state.fatigue },
     pillarsScore: state.pillarsScore,
     subPillars: state.subPillars,
