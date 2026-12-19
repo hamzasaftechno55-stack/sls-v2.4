@@ -3,159 +3,341 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYSTEM v2.4 — Fresh Start</title>
+  <link rel="icon" href="data:," />
+  <title>Stark Systems — HUD 02.4</title>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #0d1526;
-      --panel-2: #121d33;
-      --line: #1e3358;
-      --accent: #38bdf8;
-      --accent-2: #22d3ee;
-      --danger: #ef4444;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --text: #e6eef8;
-      --muted: #8ca3c7;
+      color-scheme: dark;
+      --bg: #030811;
+      --panel: rgba(7, 17, 33, .92);
+      --panel-2: #091a2d;
+      --line: #12466a;
+      --accent: #09b8ff;
+      --accent-2: #77dcff;
+      --danger: #ff526d;
+      --ok: #47e5bf;
+      --warn: #ffc461;
+      --text: #e6f5ff;
+      --muted: #7897ad;
+      --glow: 0 0 20px rgba(0, 164, 255, .18), inset 0 0 18px rgba(0, 105, 179, .06);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #10203d 0%, var(--bg) 60%);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(ellipse at 50% 0%, rgba(0, 106, 177, .23), transparent 42rem),
+        radial-gradient(circle at 8% 42%, rgba(0, 136, 235, .09), transparent 24rem),
+        linear-gradient(145deg, #030811 0%, #06111f 48%, #02060e 100%);
       color: var(--text);
       min-height: 100vh;
-      padding: 12px;
+      padding: 18px clamp(10px, 2.4vw, 34px) 14px;
+      overflow-x: hidden;
     }
-    .app { max-width: 1140px; margin: 0 auto; display: grid; gap: 12px; }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .16;
+      background-image: linear-gradient(rgba(49, 145, 197, .11) 1px, transparent 1px), linear-gradient(90deg, rgba(49, 145, 197, .11) 1px, transparent 1px);
+      background-size: 34px 34px; mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    .app { width: min(1480px, 100%); margin: 0 auto; display: grid; gap: 14px; }
     .topbar {
-      background: linear-gradient(90deg, rgba(13,21,38,.96), rgba(18,36,64,.96));
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 16px;
+      position: relative; overflow: hidden;
+      background: linear-gradient(100deg, rgba(4, 13, 27, .98), rgba(8, 28, 48, .96) 62%, rgba(4, 13, 27, .98));
+      border: 1px solid #17618a; border-radius: 5px;
+      padding: 14px clamp(14px, 2.4vw, 30px);
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-      box-shadow: 0 0 28px rgba(56,189,248,.12);
+      box-shadow: var(--glow);
     }
-    .brand h1 { margin: 0; font-size: 1.15rem; color: var(--accent-2); }
-    .brand small { color: var(--muted); }
-    .stats-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+    .topbar::before, .topbar::after { content: ""; position: absolute; height: 1px; left: 0; right: 0; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: .72; }
+    .topbar::before { top: 0; }
+    .topbar::after { bottom: 0; opacity: .25; }
+    .brand { display: grid; gap: 3px; }
+    .brand h1 { margin: 0; font-size: clamp(1.05rem, 2.2vw, 1.45rem); color: var(--accent-2); letter-spacing: .13em; text-transform: uppercase; }
+    .brand small, .eyebrow, .micro-copy { color: var(--muted); }
+    .brand small { font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; }
+    .stats-strip { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
     .chip {
-      background: var(--panel-2); border: 1px solid var(--line);
-      border-radius: 10px; padding: 6px 10px; font-size: .84rem;
+      background: rgba(4, 18, 33, .76); border: 1px solid rgba(30, 115, 160, .54);
+      border-radius: 3px; padding: 6px 9px; font-size: .72rem; color: #a7c7d9;
+      text-transform: uppercase; letter-spacing: .06em;
     }
-    .chip strong { color: var(--accent); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip strong { color: var(--accent-2); }
+    .tabs { position: sticky; top: 8px; z-index: 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 4px 0; }
     .tab {
-      background: var(--panel); border: 1px solid var(--line); color: var(--muted);
-      padding: 9px 13px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: .88rem;
+      position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(9, 28, 47, .96), rgba(4, 14, 27, .96));
+      border: 1px solid var(--line); color: #91b1c5; padding: 12px 16px; border-radius: 4px;
+      cursor: pointer; font-weight: 700; font-size: .88rem; letter-spacing: .09em; text-align: left; transition: .2s ease;
     }
-    .tab.active { background: rgba(56,189,248,.18); color: #fff; border-color: var(--accent); }
-    .view { display: none; gap: 12px; }
+    .tab span { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 10px; }
+    .tab:hover, .tab:focus-visible { color: #fff; border-color: var(--accent); box-shadow: var(--glow); outline: none; transform: translateY(-1px); }
+    .tab.active { background: linear-gradient(100deg, rgba(0, 137, 210, .3), rgba(0, 62, 105, .18)); color: #fff; border-color: var(--accent); box-shadow: 0 0 18px rgba(0, 163, 255, .22), inset 0 -2px 0 var(--accent); }
+    .view { display: none; gap: 14px; animation: view-in .28s ease both; }
     .view.active { display: grid; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 11px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     .card {
-      background: var(--panel); border: 1px solid var(--line);
-      border-radius: 14px; padding: 14px; display: grid; gap: 10px;
+      position: relative; background: linear-gradient(145deg, rgba(8, 24, 42, .94), rgba(4, 12, 24, .97));
+      border: 1px solid var(--line); border-radius: 5px; padding: clamp(12px, 1.8vw, 20px);
+      display: grid; gap: 12px; box-shadow: inset 0 0 22px rgba(0, 100, 160, .04);
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
     }
+    .card::before { content: ""; position: absolute; top: -1px; left: 16px; width: 52px; height: 2px; background: var(--accent); box-shadow: 0 0 11px var(--accent); }
+    .card:hover { border-color: rgba(23, 169, 237, .8); box-shadow: var(--glow); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .section-head > div { display: grid; gap: 4px; }
+    .eyebrow { font-size: .61rem; letter-spacing: .19em; text-transform: uppercase; }
+    .card h2, .card h3 { margin: 0; font-size: clamp(.92rem, 1.5vw, 1.08rem); color: var(--accent-2); letter-spacing: .035em; }
+    .card h3 { font-size: .83rem; }
     .metric-box {
-      background: var(--panel-2); border: 1px solid var(--line);
-      border-radius: 11px; padding: 10px; display: grid; gap: 4px;
+      background: linear-gradient(145deg, rgba(8, 34, 54, .82), rgba(5, 17, 30, .9));
+      border: 1px solid rgba(20, 92, 130, .72); border-radius: 3px; padding: 10px;
+      display: grid; gap: 5px; min-width: 0;
     }
-    .metric-box small { color: var(--muted); font-size: .74rem; }
-    .metric-box strong { color: var(--accent-2); font-size: 1rem; }
+    .metric-box small { color: var(--muted); font-size: .62rem; letter-spacing: .14em; }
+    .metric-box strong { color: var(--accent-2); font-size: clamp(.86rem, 1.45vw, 1.08rem); overflow-wrap: anywhere; }
+    @keyframes view-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .status-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, .75fr); gap: 12px; }
+    .status-core { display: grid; grid-template-columns: minmax(240px, .9fr) minmax(220px, 1fr); align-items: center; gap: 14px; }
+    .status-metrics { align-content: center; }
+    .radar-stage {
+      position: relative; min-width: 0; min-height: 250px; display: grid; place-items: center; overflow: hidden;
+      border: 1px solid rgba(17, 111, 163, .48); border-radius: 4px;
+      background: radial-gradient(circle, rgba(0, 128, 207, .19), rgba(3, 12, 24, .4) 62%), linear-gradient(rgba(36, 140, 191, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(36, 140, 191, .07) 1px, transparent 1px);
+      background-size: auto, 22px 22px, 22px 22px;
+    }
+    .radar-stage::before, .radar-stage::after { content: ""; position: absolute; border: 1px solid rgba(0, 183, 255, .24); border-radius: 50%; pointer-events: none; }
+    .radar-stage::before { width: min(68%, 220px); aspect-ratio: 1; box-shadow: 0 0 0 14px rgba(0, 155, 236, .035), 0 0 0 30px rgba(0, 155, 236, .025), inset 0 0 30px rgba(0, 155, 236, .08); }
+    .radar-stage::after { width: min(48%, 155px); aspect-ratio: 1; border-style: dashed; opacity: .64; animation: radar-spin 35s linear infinite; }
+    @keyframes radar-spin { to { transform: rotate(360deg); } }
+    .radar-stage canvas { position: relative; z-index: 1; }
+    .radar-crosshair { position: absolute; inset: 50% 8%; height: 1px; background: linear-gradient(90deg, transparent, rgba(0, 186, 255, .24), transparent); }
+    .radar-label { position: absolute; z-index: 2; color: #68b7dc; font-size: .55rem; letter-spacing: .16em; background: rgba(3, 12, 23, .72); padding: 3px 6px; }
+    .radar-label-top { top: 8px; left: 9px; }
+    .radar-label-bottom { bottom: 8px; right: 9px; }
+    .status-actions { border-top: 1px solid rgba(20, 92, 130, .55); padding-top: 9px; }
+    .status-pill { display: inline-flex; gap: 7px; align-items: center; color: var(--ok); font-size: .65rem; letter-spacing: .16em; }
+    .status-pill i, .footer-led, .queue-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .pillar-summary-list { display: grid; gap: 7px; }
+    .pillar-summary-list > .card { padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pillar-summary-list .bar { width: 40%; min-width: 48px; }
+    .pillar-summary-list .row { flex: 1; justify-content: flex-start; }
+    .ai-console-grid { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: 12px; }
+    .ai-chat-panel, .proposal-panel { min-width: 0; display: grid; align-content: start; gap: 8px; }
+    .ai-chat-list { max-height: 118px; min-height: 72px; overflow: auto; display: grid; align-content: start; gap: 6px; }
+    .msg { padding: 7px 9px; border-radius: 3px; background: rgba(9, 31, 49, .85); border-left: 2px solid var(--accent); font-size: .78rem; }
+    .msg.user { border-left-color: var(--ok); }
+    .proposal-form { display: grid; gap: 7px; }
+    .proposal-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .proposal-fields > label { display: grid; gap: 4px; margin: 0; color: var(--muted); font-size: .58rem; letter-spacing: .12em; }
+    .proposal-fields button { grid-column: span 2; }
+    .notify-toggle { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 8px; border: 1px solid var(--line); border-radius: 3px; font-size: .72rem; }
+    .notify-toggle input { width: auto; accent-color: var(--accent); }
+    .file-pick { display: inline-flex; align-items: center; margin: 0; padding: 8px 10px; border: 1px solid var(--line); color: var(--accent-2); cursor: pointer; font-size: .65rem; letter-spacing: .1em; }
+    .file-pick input { display: none; }
+    .quick-add-panel { min-width: 0; display: grid; align-content: start; gap: 7px; }
+    .registry-form { display: grid; gap: 8px; }
+    .registry-item, .market-item { min-width: 0; background: rgba(7, 25, 42, .8); border: 1px solid #12466a; border-radius: 3px; padding: 9px; display: grid; gap: 7px; }
+    .registry-item { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .registry-item > div { display: grid; gap: 4px; min-width: 0; }
+    .registry-item small, .market-item small { color: var(--muted); font-size: .63rem; }
+    .registry-item.unlocked { border-color: rgba(71, 229, 191, .45); }
+    .task-card { min-width: 0; background: linear-gradient(145deg, rgba(8, 29, 48, .96), rgba(4, 14, 26, .98)); border: 1px solid #165377; border-radius: 4px; padding: 12px; display: grid; gap: 8px; }
+    .task-card p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+    .task-card small { color: #a4c0d0; line-height: 1.5; overflow-wrap: anywhere; }
+    .notify-state { color: var(--accent-2) !important; font-size: .62rem; letter-spacing: .08em; }
+    .micro-copy { margin: 0; font-size: .68rem; line-height: 1.5; }
+    button:disabled { opacity: .48; cursor: not-allowed; box-shadow: none; transform: none; }
+    .approval-queue { border-top: 1px solid rgba(20, 92, 130, .55); padding-top: 8px; }
+    .queue-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .59rem; letter-spacing: .14em; margin-bottom: 6px; }
+    .queue-dot { width: 5px; height: 5px; background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+    .armory-grid, .sync-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .armory-card { align-content: start; }
+    .system-log-card .log { max-height: 170px; }
     .pillar-btn {
-      text-align: right; background: linear-gradient(180deg, #101d36, #0b1324);
-      border: 1px solid var(--line); border-radius: 13px; padding: 12px; cursor: pointer;
-      display: grid; gap: 6px;
+      text-align: right; color: var(--text); background: linear-gradient(145deg, #0b2540, #061322);
+      border: 1px solid var(--line); border-radius: 4px; padding: 13px; cursor: pointer;
+      display: grid; gap: 7px; transition: .18s ease;
     }
-    .pillar-btn.selected { border-color: var(--accent-2); box-shadow: 0 0 16px rgba(56,189,248,.22); }
-    .card h2, .card h3 { margin: 0; font-size: 1rem; color: var(--accent-2); }
-    label { font-size: .78rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .pillar-btn:hover, .pillar-btn:focus-visible { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--glow); outline: none; }
+    .pillar-btn.selected { border-color: var(--accent-2); background: linear-gradient(145deg, rgba(0, 129, 199, .3), #061322); box-shadow: 0 0 16px rgba(0, 172, 255, .22), inset 0 0 14px rgba(0, 147, 255, .08); }
+    label { font-size: .73rem; color: var(--muted); display: block; margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%; background: var(--panel-2); color: var(--text);
-      border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: .88rem;
+      width: 100%; min-width: 0; background: rgba(5, 19, 33, .94); color: var(--text);
+      border: 1px solid #174b69; border-radius: 3px; padding: 9px 10px; font-size: .85rem;
+      transition: border-color .18s ease, box-shadow .18s ease;
     }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 178, 255, .12), 0 0 13px rgba(0, 178, 255, .12); }
     textarea { min-height: 70px; resize: vertical; }
     button {
-      background: rgba(56,189,248,.18); color: #fff; border: 1px solid var(--accent);
-      border-radius: 9px; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: .85rem;
+      background: linear-gradient(180deg, rgba(0, 138, 202, .26), rgba(0, 73, 121, .2)); color: #eafaff; border: 1px solid #1687bb;
+      border-radius: 3px; padding: 9px 12px; cursor: pointer; font-weight: 700; font-size: .72rem; letter-spacing: .08em;
+      transition: .18s ease;
     }
-    button:hover { background: rgba(56,189,248,.3); }
-    button.ok { background: rgba(34,197,94,.18); border-color: var(--ok); }
-    button.danger { background: rgba(239,68,68,.18); border-color: var(--danger); }
-    button.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
-    .bar { height: 8px; background: #08101f; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
-    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); }
+    button:hover, button:focus-visible { background: rgba(0, 160, 230, .32); border-color: var(--accent-2); box-shadow: 0 0 13px rgba(0, 178, 255, .18); outline: none; transform: translateY(-1px); }
+    button:active { transform: translateY(0) scale(.99); }
+    button.ok { background: rgba(18, 147, 129, .18); border-color: #1aab98; color: #9af4df; }
+    button.danger { background: rgba(171, 33, 61, .18); border-color: var(--danger); color: #ff9aab; }
+    button.ghost { background: transparent; border-color: #315a71; color: #9bb9ca; }
+    .bar { height: 6px; background: #030c16; border-radius: 0; overflow: hidden; border: 1px solid #12466a; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #078cd8, #35d7fb); box-shadow: 0 0 8px #00aaff; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .pill {
-      font-size: .75rem; padding: 3px 8px; border-radius: 999px;
-      border: 1px solid var(--line); background: var(--panel-2); color: var(--accent-2);
+    .pill { font-size: .62rem; padding: 4px 8px; border-radius: 3px; border: 1px solid #1b5979; background: rgba(4, 20, 35, .9); color: var(--accent-2); letter-spacing: .08em; text-transform: uppercase; }
+    .sub-card { border: 1px solid #165377; background: linear-gradient(145deg, #0b2137, #061322); border-radius: 4px; padding: 12px; display: grid; gap: 8px; }
+    .pillar-tools { min-width: 0; }
+    .pillar-tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+    .pillar-tool { min-width: 0; border: 1px solid rgba(20, 92, 130, .72); background: rgba(5, 19, 33, .72); border-radius: 4px; padding: 11px; display: grid; align-content: start; gap: 9px; }
+    .pillar-tool h3 { margin: 0; color: var(--accent-2); font-size: .82rem; }
+    .pillar-tool-list { display: grid; gap: 7px; max-height: 260px; overflow: auto; }
+    .pillar-entry { border-inline-start: 2px solid var(--accent); background: rgba(7, 25, 42, .8); padding: 8px 10px; display: grid; gap: 5px; font-size: .75rem; }
+    .pillar-entry small { color: #a4c0d0; line-height: 1.5; overflow-wrap: anywhere; }
+    .pillar-entry a { color: var(--accent-2); overflow-wrap: anywhere; }
+    .pillar-form { display: grid; gap: 7px; }
+    .pillar-form label { margin: 0; display: grid; gap: 4px; }
+    .pillar-form .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pillar-rule { border-inline-start: 2px solid var(--warn); padding: 8px 10px; background: rgba(255, 196, 97, .06); color: #c4d5df; font-size: .7rem; line-height: 1.55; }
+    .ledger-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .ledger-totals .metric-box { padding: 8px; }
+    .ledger-settled { opacity: .58; }
+    [dir="rtl"] .pillar-entry { border-inline-start: 0; border-inline-end: 2px solid var(--accent); }
+    .log { max-height: 220px; overflow: auto; display: grid; gap: 6px; font-size: .78rem; }
+    .log-item { background: rgba(7, 25, 42, .8); border-left: 2px solid var(--accent); padding: 8px 10px; border-radius: 2px; }
+    canvas { width: 100%; max-width: 340px; height: auto; aspect-ratio: 340 / 245; margin: 0 auto; display: block; }
+    .ai-attachments { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ai-attachments img { width: 52px; height: 52px; object-fit: cover; border-radius: 3px; border: 1px solid var(--line); }
+    .code-field { direction: ltr; text-align: left; font-family: Consolas, "Courier New", monospace; font-size: .76rem; min-height: 110px; }
+    .prompt-field { min-height: 90px; }
+    .outbox-field { min-height: 170px; }
+    .open-outbox { color: var(--accent-2); text-decoration: none; font-size: .66rem; letter-spacing: .11em; }
+    .open-outbox:hover { color: #fff; text-shadow: 0 0 9px var(--accent); }
+    .hud-footer {
+      width: min(1480px, 100%); margin: 0 auto; padding: 10px 12px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      border-top: 1px solid rgba(18, 107, 151, .65); color: #7195aa; font-size: .6rem; letter-spacing: .15em; text-transform: uppercase;
     }
-    .draft-card, .sub-card {
-      border: 1px solid #2b4c82; background: linear-gradient(180deg, #0f1b31, #0b1324);
-      border-radius: 12px; padding: 12px; display: grid; gap: 8px;
+    .hud-footer > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+    .footer-led { width: 6px; height: 6px; }
+    .hud-footer b { color: var(--accent-2); margin-left: 8px; font-variant-numeric: tabular-nums; }
+    @media (max-width: 960px) {
+      .status-grid { grid-template-columns: minmax(0, 1.2fr) minmax(250px, .8fr); }
+      .status-core { grid-template-columns: minmax(190px, .8fr) minmax(180px, 1fr); }
     }
-    .chat-box { max-height: 240px; overflow: auto; display: grid; gap: 7px; font-size: .85rem; }
-    .msg { padding: 8px 10px; border-radius: 9px; background: var(--panel-2); border-right: 3px solid var(--accent); }
-    .msg.user { border-right-color: var(--ok); }
-    .log { max-height: 220px; overflow: auto; display: grid; gap: 6px; font-size: .83rem; }
-    .log-item { background: var(--panel-2); border-right: 3px solid var(--accent); padding: 7px 10px; border-radius: 7px; }
-    canvas { width: 100%; max-width: 340px; height: 245px; margin: 0 auto; display: block; }
+    @media (max-width: 760px) {
+      body { padding: 10px 10px 12px; }
+      .status-grid, .armory-grid, .sync-grid, .ai-console-grid { grid-template-columns: 1fr; }
+      .status-core { grid-template-columns: minmax(0, 1fr); }
+      .radar-stage { min-height: 220px; }
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tabs { top: 4px; gap: 5px; }
+      .tab { padding: 10px 8px; font-size: .68rem; letter-spacing: .035em; text-align: center; }
+      .tab span { display: block; margin: 0 0 3px; }
+      .status-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .topbar { align-items: flex-start; }
+      .stats-strip { justify-content: flex-start; width: 100%; }
+      .chip { font-size: .62rem; padding: 5px 7px; }
+      .status-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-head { align-items: flex-start; }
+      .section-head > .pill, .section-head > .status-pill { flex-shrink: 0; }
+      .proposal-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .proposal-fields button { grid-column: span 2; }
+      .hud-footer { font-size: .53rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <h1>SYSTEM — v2.4</h1>
-      <small id="dayMeta">Fresh Start • Daily Reset @ 00:00</small>
+      <h1>STARK SYSTEMS</h1>
+      <small>PERSONAL OPERATIONS HUD · VERSION 02.4</small>
     </div>
     <div class="stats-strip" id="topStats"></div>
   </header>
 
   <nav class="tabs" id="tabs">
-    <button class="tab active" data-tab="status">1. STATUS</button>
-    <button class="tab" data-tab="pillars">2. PILLARS</button>
-    <button class="tab" data-tab="mentor">3. MENTOR</button>
-    <button class="tab" data-tab="quests">4. QUESTS</button>
-    <button class="tab" data-tab="skills">5. SKILLS & MARKET</button>
-    <button class="tab" data-tab="notion">6. NOTION & GEMINI</button>
+    <button class="tab active" data-tab="status"><span>01</span> STATUS</button>
+    <button class="tab" data-tab="pillars"><span>02</span> PILLARS</button>
+    <button class="tab" data-tab="armory"><span>03</span> SKILLS, MARKET & SYNC</button>
   </nav>
 
-  <!-- 1. STATUS -->
+  <!-- 01. STATUS / CORE HUD -->
   <section class="view active" id="view-status">
-    <div class="grid-2">
-      <div class="card">
-        <div class="row">
-          <h2>Status Window (تلقائي من System AI)</h2>
-          <span class="pill">AUTO-SYNCED</span>
+    <div class="status-grid">
+      <div class="card status-card">
+        <div class="section-head">
+          <div><span class="eyebrow">CORE SYSTEMS / LIVE DIAGNOSTICS</span><h2>Status Window</h2></div>
+          <span class="status-pill"><i></i> ONLINE</span>
         </div>
-        <canvas id="radarCanvas" width="340" height="245"></canvas>
-        <div class="grid-3" id="autoStatusGrid"></div>
-        <div class="row">
-          <button class="ghost" id="manualDailyResetBtn">تصفير يومي الآن (بحال 00:00)</button>
+        <div class="status-core">
+          <div class="radar-stage">
+            <span class="radar-crosshair"></span>
+            <canvas id="radarCanvas" width="340" height="245"></canvas>
+            <span class="radar-label radar-label-top">SECTOR SCAN · 05</span>
+            <span class="radar-label radar-label-bottom">PILLAR BALANCE</span>
+          </div>
+          <div class="grid-3 status-metrics" id="autoStatusGrid"></div>
+        </div>
+        <div class="row status-actions">
+          <span class="micro-copy">DAILY RESET · <b id="dayMeta">Fresh Start • Daily Reset @ 00:00</b></span>
+          <button class="ghost" id="manualDailyResetBtn">RESET DAY</button>
         </div>
       </div>
 
-      <div class="card">
-        <h2>System Mentor Chat</h2>
-        <div class="chat-box" id="systemChat"></div>
-        <div class="row">
-          <input id="systemChatInput" placeholder="سول السيستيم أو سجّل تقرير يومي..." />
-          <button id="sendSystemChatBtn">إرسال</button>
-          <button class="ok" id="promoteChatToDraftBtn">→ Draft</button>
+      <div class="card pillar-overview">
+        <div class="section-head"><div><span class="eyebrow">BALANCE MATRIX</span><h2>Five Pillars</h2></div><span class="pill">01—05</span></div>
+        <div class="pillar-summary-list" id="statusPillarsSummary"></div>
+      </div>
+    </div>
+
+    <div class="card ai-console">
+      <div class="section-head">
+        <div><span class="eyebrow">ASSISTANT LINK / APPROVAL GATED</span><h2>AI Hub · Briefing & Task Approval</h2></div>
+        <span class="pill">HUMAN AUTHORIZATION REQUIRED</span>
+      </div>
+      <div class="ai-console-grid">
+        <div class="ai-chat-panel">
+          <div class="ai-chat-list" id="aiHubChat"></div>
+          <textarea id="aiHubChatInput" placeholder="اكتب طلبًا أو سجّل تقريرًا..." style="min-height:54px;"></textarea>
+          <div class="row">
+            <label class="file-pick">IMAGE<input id="aiHubImageInput" type="file" accept="image/*" multiple /></label>
+            <div class="ai-attachments" id="aiHubImagePreview"></div>
+            <button id="aiHubVoiceBtn" type="button" class="ghost" aria-label="Voice input">VOICE</button>
+            <button id="aiHubSendBtn" type="button" class="ok">SEND</button>
+          </div>
+        </div>
+        <div class="quick-add-panel">
+          <div class="queue-label"><span>QUICK-ADD TASK</span><span class="queue-dot"></span></div>
+          <input id="quickTaskTitle" placeholder="Task title / عنوان المهمة" aria-label="Task title" />
+          <input id="quickTaskNote" placeholder="One practical line / ملاحظة عملية" aria-label="Task note" />
+          <div class="proposal-fields">
+            <label>MIN<input id="quickTaskDuration" type="number" min="1" value="25" aria-label="Duration in minutes" /></label>
+            <label>PILLAR<select id="quickTaskPillar" aria-label="Pillar"><option>SCIENCE</option><option>MONEY</option><option>PHYSIQUE</option><option>SOUL</option><option>SOCIAL</option></select></label>
+            <label>+XP<input id="quickTaskXP" type="number" min="0" value="30" aria-label="XP reward" /></label>
+            <label>-HP<input id="quickTaskHP" type="number" min="0" value="0" aria-label="HP penalty" /></label>
+            <label>+FATIGUE<input id="quickTaskFatigue" type="number" min="0" value="0" aria-label="Fatigue penalty" /></label>
+            <label>SUB-PILLAR<input id="quickTaskSubPillar" placeholder="med (optional)" aria-label="Sub-pillar" /></label>
+            <label>UNLOCK SKILL<select id="quickTaskUnlock" aria-label="Unlock skill on completion"><option value="">None</option></select></label>
+            <label class="notify-toggle"><input id="quickTaskNotify" type="checkbox" /> notify</label>
+            <button id="quickTaskAddBtn" type="button">+ ADD</button>
+            <button id="quickTaskProposeBtn" type="button" class="ghost">QUEUE PROPOSAL</button>
+          </div>
+          <span id="quickTaskStatus" class="micro-copy" aria-live="polite"></span>
         </div>
       </div>
     </div>
-    <div class="grid-5" id="statusPillarsSummary"></div>
   </section>
 
-  <!-- 2. PILLARS -->
+  <!-- 02. PILLARS / SECTOR MATRIX -->
   <section class="view" id="view-pillars">
     <div class="card">
-      <h2>Dashboard — 5 Pillars</h2>
+      <div class="section-head">
+        <div><span class="eyebrow">SECTOR MATRIX</span><h2>Dashboard — 5 Pillars</h2></div>
+        <span class="micro-copy">SCIENCE includes medicine (med), natural sciences & economics.</span>
+      </div>
       <div class="grid-5" id="pillarsSelector"></div>
     </div>
     <div class="grid-2">
@@ -189,80 +371,95 @@
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- 3. MENTOR -->
-  <section class="view" id="view-mentor">
-    <div class="card">
-      <div class="row">
-        <h2>DRAFT TASK CARDS</h2>
-        <button id="generateDraftBtn">+ توليد Draft</button>
+    <div class="card pillar-tools">
+      <div class="section-head">
+        <div><span class="eyebrow">SECTOR OPERATIONS</span><h2 id="pillarToolsTitle">Pillar Operations</h2></div>
+        <span class="pill" id="pillarToolsTag">SCIENCE</span>
       </div>
-      <div id="draftList" class="grid-2"></div>
+      <div id="pillarTools"></div>
     </div>
   </section>
 
-  <!-- 4. QUESTS -->
-  <section class="view" id="view-quests">
-    <div class="card">
-      <h2>ACTIVE QUESTS</h2>
-      <div id="activeQuestsList" class="grid-2"></div>
-    </div>
-  </section>
-
-  <!-- 5. SKILLS & MARKET -->
-  <section class="view" id="view-skills">
-    <div class="grid-2">
-      <div class="card">
-        <h2>Skills & Hidden Classes (تُفتح بالعمل)</h2>
+  <!-- 03. ARMORY / MARKET / SYNC -->
+  <section class="view" id="view-armory">
+    <div class="armory-grid">
+      <div class="card armory-card">
+        <div class="section-head"><div><span class="eyebrow">SKILL & RESOURCE REGISTRY</span><h2>Skills & Resources</h2></div><span class="pill">LOCKED CATALOG</span></div>
+        <div class="registry-form">
+          <input id="registryName" placeholder="Skill / resource name" aria-label="Registry name" />
+          <div class="proposal-fields">
+            <select id="registryPillar" aria-label="Registry pillar"><option>SCIENCE</option><option>MONEY</option><option>PHYSIQUE</option><option>SOUL</option><option>SOCIAL</option></select>
+            <input id="registrySubPillar" placeholder="Sub-pillar (e.g. med)" aria-label="Sub-pillar" />
+            <select id="registrySource" aria-label="Registry source"><option value="quest_drop">quest_drop</option><option value="market_buy">market_buy</option><option value="milestone">milestone</option></select>
+            <label>DH COST<input id="registryCost" type="number" min="0" value="0" /></label>
+            <label>UNLOCK AFTER TASKS<input id="registryMilestone" type="number" min="1" value="1" /></label>
+          </div>
+          <button id="addRegistryItemBtn" type="button">ADD LOCKED ENTRY</button>
+        </div>
+        <div id="registryList" class="log"></div>
+        <h3>Legacy Skills & Hidden Classes</h3>
         <div id="skillsList" class="log"></div>
-        <h3>Hidden Classes</h3>
         <div id="hiddenClassesList" class="log"></div>
       </div>
-      <div class="card">
-        <div class="row">
-          <h2>MARKET (10 XP = 1 DH)</h2>
-          <span class="pill" id="walletPill">0 DH</span>
-        </div>
+      <div class="card armory-card">
+        <div class="section-head"><div><span class="eyebrow">RESOURCE EXCHANGE</span><h2>Market</h2></div><span class="pill" id="walletPill">0 DH</span></div>
+        <small class="micro-copy">10 XP = 1 DH</small>
         <div id="marketList" class="grid-2"></div>
       </div>
     </div>
-  </section>
 
-  <!-- 6. NOTION & GEMINI -->
-  <section class="view" id="view-notion">
-    <div class="grid-2">
+    <div class="card active-tasks-card">
+      <div class="section-head"><div><span class="eyebrow">MISSION QUEUE / SINGLE SOURCE</span><h2>Active Tasks</h2></div><span class="pill" id="aiActiveCount">0 active</span></div>
+      <div id="aiActiveTasks" class="grid-2"></div>
+    </div>
+
+    <div class="sync-grid">
       <div class="card">
-        <h2>Gemini Bridge (Prompt ← JSON Drop)</h2>
-        <label>Prompt جاهز تنسخو لـ Gemini باش يرجع ليك JSON</label>
-        <textarea id="geminiPromptBox" readonly style="direction:ltr;text-align:left;min-height:95px;"></textarea>
-        <button id="copyGeminiPromptBtn">Copy Gemini Prompt</button>
-        <label>لصق JSON من Gemini ثم Apply</label>
-        <textarea id="importJsonBox" style="direction:ltr;text-align:left;" placeholder='{"status_delta":{"xp":20},"drafts":[]}'></textarea>
-        <button class="ok" id="applyJsonBtn">Apply JSON to System</button>
+        <div class="section-head"><div><span class="eyebrow">MANUAL IMPORT / JSON BRIDGE</span><h2>Gemini Bridge</h2></div><span class="pill">JSON DROP</span></div>
+        <label>Task proposals only · imports never change XP / HP / Fatigue</label>
+        <textarea id="geminiPromptBox" readonly class="code-field prompt-field"></textarea>
+        <button id="copyGeminiPromptBtn">COPY PROMPT</button>
+        <label>Paste JSON or upload a batch</label>
+        <input id="jsonImportFile" type="file" accept=".json,application/json" />
+        <textarea id="importJsonBox" class="code-field" placeholder='{"batchId":"batch-001","tasks":[{"title":"Review med notes","duration_min":25,"pillar":"SCIENCE","sub_pillar":"med","note":"Summarize one topic","reward":{"xp":20},"penalty":{"hp":0,"fatigue":3},"notify":false}]}'></textarea>
+        <button class="ok" id="applyJsonBtn">IMPORT AS PROPOSALS</button>
+        <span id="bridgeStatus" class="micro-copy" aria-live="polite"></span>
+        <div class="approval-queue">
+          <div class="queue-label"><span>PROPOSALS · APPROVAL REQUIRED</span><span class="queue-dot"></span></div>
+          <div id="aiProposalList" class="log"></div>
+        </div>
       </div>
 
       <div class="card">
-        <h2>Notion Outbox (Notion ↔ السيت فقط)</h2>
-        <label>Notion Webhook / Bridge URL (اختياري)</label>
+        <div class="section-head"><div><span class="eyebrow">EVENT DELIVERY / DEDUPLICATED</span><h2>Notion Outbox</h2></div><span class="pill" id="syncStatus">0 unsynced</span></div>
+        <label>Make Webhook / Bridge URL (اختياري)</label>
         <input id="notionWebhookInput" placeholder="https://..." />
-        <textarea id="exportJsonBox" readonly style="direction:ltr;text-align:left;min-height:150px;"></textarea>
+        <textarea id="exportJsonBox" readonly class="code-field outbox-field"></textarea>
         <div class="row">
+          <button id="syncOutboxBtn" type="button">Sync Outbox</button>
+          <button id="saveBackupBtn" type="button">Save Local Backup</button>
           <button id="copyOutboxBtn">Copy Outbox</button>
           <button id="downloadOutboxBtn">Download JSON</button>
           <button class="danger" id="resetZeroBtn">تصفير كامل (0)</button>
         </div>
+        <a class="open-outbox" href="#exportJsonBox">OPEN OUTBOX ↗</a>
       </div>
     </div>
-    <div class="card">
-      <h2>SYSTEM LOG</h2>
+
+    <div class="card system-log-card">
+      <div class="section-head"><div><span class="eyebrow">FLIGHT RECORDER</span><h2>System Log</h2></div><span class="pill">LOCAL</span></div>
       <div id="systemLog" class="log"></div>
     </div>
   </section>
 </div>
+<footer class="hud-footer">
+  <span><i class="footer-led"></i> STARK SYSTEMS · ALL SECTORS NOMINAL</span>
+  <span>HUD 02.4 <b id="footerClock">00:00:00</b></span>
+</footer>
 
 <script>
 const STORAGE_KEY = "SYSTEM_V2_4_FRESH_STATE";
+const BACKUP_KEY = "SYSTEM_V2_4_BACKUPS";
 const PILLARS = ["SCIENCE", "MONEY", "PHYSIQUE", "SOUL", "SOCIAL"];
 
 function todayKey() {
@@ -276,44 +473,115 @@ const ZERO_STATE = {
   level: 1,
   xp: 0,
   completedCount: 0,
-  className: "Unranked",
-  title: "Unranked",
-  hp: 100,
-  mp: 100,
+  className: "",
+  title: "",
+  hp: 0,
+  mp: 0,
   fatigue: 0,
   selectedPillar: "SCIENCE",
   pillarsScore: { SCIENCE: 0, MONEY: 0, PHYSIQUE: 0, SOUL: 0, SOCIAL: 0 },
   subPillars: { SCIENCE: [], MONEY: [], PHYSIQUE: [], SOUL: [], SOCIAL: [] },
-  systemChat: [{ role: "system", text: "بداية نظيفة (Level 1, 0 XP). ضيف فروعك أو صيفط JSON من Gemini." }],
+  pillarData: {
+    scienceLogs: [],
+    moneyMilestones: [],
+    physique: { str: 0, agi: 0, vit: 0 },
+    soulSchedule: [],
+    socialBooks: []
+  },
+  creditLedger: [],
+  systemChat: [],
   drafts: [],
   activeQuests: [],
+  aiHubProposals: [],
+  aiHubChat: [],
   outbox: [],
   skills: [],
   hiddenClasses: [],
-  market: [
-    { id: "m1", title: "استراحة قصيرة", costDh: 20 },
-    { id: "m2", title: "مكافأة أسبوعية", costDh: 100 }
-  ],
-  logs: ["[INIT] Fresh Start v2.4 جاهز."]
+  skillRegistry: [],
+  importedBatchIds: [],
+  market: [],
+  logs: []
 };
 
 let state = loadState();
+window.SYSTEM_STATE = state;
+if (!window.WEBHOOK_URL && typeof WEBHOOK_URL !== "undefined") window.WEBHOOK_URL = WEBHOOK_URL;
+window.WEBHOOK_URL = window.WEBHOOK_URL || state.notionWebhook || "";
+
+function getWebhookUrl() {
+  return String(state.notionWebhook || window.WEBHOOK_URL || (typeof WEBHOOK_URL !== "undefined" ? WEBHOOK_URL : "")).trim();
+}
 
 function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function normalizeTask(task = {}) {
+  const reward = task.reward && typeof task.reward === "object" ? task.reward : {};
+  const penalty = task.penalty && typeof task.penalty === "object" ? task.penalty : {};
+  const title = String(task.title || task.task || "").trim();
+  if (!title) throw new Error("Every task needs a title.");
+  const pillar = PILLARS.includes(task.pillar) ? task.pillar : "SCIENCE";
+  return {
+    id: task.id || "task_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    title,
+    task: title,
+    duration_min: clamp(Number(task.duration_min || task.est_minutes) || 25, 1, 1440),
+    pillar,
+    ...(task.sub_pillar ? { sub_pillar: String(task.sub_pillar).trim() } : {}),
+    note: String(task.note || task.sub_module || "Complete the task's next concrete step.").trim(),
+    reward: {
+      xp: Math.max(0, Number(reward.xp ?? task.xp_reward ?? task.xp) || 0),
+      ...(reward.skill_id || task.unlock_on_complete ? { skill_id: reward.skill_id || task.unlock_on_complete } : {})
+    },
+    penalty: {
+      hp: Math.max(0, Number(penalty.hp ?? task.penalty_hp) || 0),
+      fatigue: Math.max(0, Number(penalty.fatigue ?? (typeof task.penalty === "number" ? task.penalty : task.penalty_fatigue)) || 0)
+    },
+    notify: task.notify === true,
+    ...(task.unlock_on_complete ? { unlock_on_complete: String(task.unlock_on_complete) } : {})
+  };
+}
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(ZERO_STATE);
     const parsed = JSON.parse(raw);
-    return {
+    const restored = {
       ...structuredClone(ZERO_STATE),
       ...parsed,
       pillarsScore: { ...ZERO_STATE.pillarsScore, ...(parsed.pillarsScore || {}) },
-      subPillars: { ...ZERO_STATE.subPillars, ...(parsed.subPillars || {}) }
+      subPillars: { ...ZERO_STATE.subPillars, ...(parsed.subPillars || {}) },
+      pillarData: {
+        ...structuredClone(ZERO_STATE.pillarData),
+        ...(parsed.pillarData || {}),
+        physique: { ...ZERO_STATE.pillarData.physique, ...(parsed.pillarData?.physique || {}) },
+        scienceLogs: Array.isArray(parsed.pillarData?.scienceLogs) ? parsed.pillarData.scienceLogs : [],
+        moneyMilestones: Array.isArray(parsed.pillarData?.moneyMilestones) ? parsed.pillarData.moneyMilestones : [],
+        soulSchedule: Array.isArray(parsed.pillarData?.soulSchedule) ? parsed.pillarData.soulSchedule : [],
+        socialBooks: Array.isArray(parsed.pillarData?.socialBooks) ? parsed.pillarData.socialBooks : []
+      },
+      creditLedger: Array.isArray(parsed.creditLedger) ? parsed.creditLedger : [],
+      skillRegistry: Array.isArray(parsed.skillRegistry) ? parsed.skillRegistry : [],
+      importedBatchIds: Array.isArray(parsed.importedBatchIds) ? parsed.importedBatchIds : [],
+      outbox: Array.isArray(parsed.outbox) ? parsed.outbox.map(item => ({
+        ...item,
+        synced: item.synced === true,
+        batchId: item.batchId || null
+      })) : [],
+      activeQuests: Array.isArray(parsed.activeQuests) ? parsed.activeQuests : [],
+      aiHubProposals: Array.isArray(parsed.aiHubProposals) ? parsed.aiHubProposals : [],
+      drafts: Array.isArray(parsed.drafts) ? parsed.drafts : [],
+      market: Array.isArray(parsed.market) ? parsed.market : []
     };
-  } catch {
-    return structuredClone(ZERO_STATE);
+    return restored;
+  } catch (error) {
+    console.error("Could not load saved SYSTEM_STATE.", error);
+    throw error;
   }
 }
 
@@ -337,25 +605,19 @@ function checkDailyMidnightReset(force = false) {
 function recomputeDerivedStats() {
   state.level = Math.max(1, Math.floor(state.xp / 100) + 1);
   if (state.xp === 0 && state.completedCount === 0) {
-    state.title = "Unranked";
-    state.className = "Unranked";
+    state.title = "";
+    state.className = state.fatigue >= 75 ? "Overloaded (Recovery)" : "";
     return;
   }
   const top = Object.entries(state.pillarsScore).sort((a,b) => b[1]-a[1])[0];
   state.title = top && top[1] > 0 ? `${top[0]} Initiate` : "Observer";
   state.className = state.fatigue >= 75 ? "Overloaded (Recovery)" : `Rank ${Math.min(5, Math.ceil(state.level/2))}`;
-
-  if (state.completedCount >= 1 && !state.skills.includes("First Execution")) {
-    state.skills.push("First Execution");
-  }
-  if (state.completedCount >= 5 && !state.hiddenClasses.includes("Field Operator")) {
-    state.hiddenClasses.push("Field Operator");
-  }
 }
 
 function saveState() {
   recomputeDerivedStats();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  window.SYSTEM_STATE = state;
   renderAll();
 }
 
@@ -366,7 +628,10 @@ function addLog(msg) {
 }
 
 function pushNotionOutbox(action, payload) {
-  state.outbox.push({ id: "nb_" + Date.now() + "_" + Math.random().toString(36).slice(2,5), target: "NOTION", action, payload, ts: new Date().toISOString() });
+  state.outbox.push({
+    id: "nb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    target: "NOTION", action, payload, ts: new Date().toISOString(), synced: false, batchId: null
+  });
 }
 
 document.querySelectorAll(".tab").forEach(btn => {
@@ -384,36 +649,182 @@ document.getElementById("manualDailyResetBtn").addEventListener("click", () => {
   saveState();
 });
 
-document.getElementById("sendSystemChatBtn").addEventListener("click", () => {
-  const input = document.getElementById("systemChatInput");
-  const text = input.value.trim();
-  if (!text) return;
-  state.systemChat.push({ role: "user", text });
-  if (/تعب|عييت|fatigue|garde/i.test(text)) {
-    state.fatigue = clamp(state.fatigue + 10, 0, 100);
-    state.hp = clamp(state.hp - 5, 0, 100);
+function taskFromQuickAdd() {
+  const title = document.getElementById("quickTaskTitle").value.trim();
+  const note = document.getElementById("quickTaskNote").value.trim();
+  if (!title) throw new Error("Enter a task title.");
+  if (!note) throw new Error("Add one practical note.");
+  const skillId = document.getElementById("quickTaskUnlock").value;
+  return normalizeTask({
+    title,
+    note,
+    duration_min: document.getElementById("quickTaskDuration").value,
+    pillar: document.getElementById("quickTaskPillar").value,
+    sub_pillar: document.getElementById("quickTaskSubPillar").value,
+    reward: { xp: document.getElementById("quickTaskXP").value, skill_id: skillId || undefined },
+    unlock_on_complete: skillId || undefined,
+    penalty: {
+      hp: document.getElementById("quickTaskHP").value,
+      fatigue: document.getElementById("quickTaskFatigue").value
+    },
+    notify: document.getElementById("quickTaskNotify").checked
+  });
+}
+
+function clearQuickTaskForm() {
+  document.getElementById("quickTaskTitle").value = "";
+  document.getElementById("quickTaskNote").value = "";
+}
+
+document.getElementById("quickTaskAddBtn").addEventListener("click", () => {
+  try {
+    const task = taskFromQuickAdd();
+    state.activeQuests.unshift(task);
+    pushNotionOutbox("APPROVE_DRAFT", task);
+    addLog(`Task added: ${task.title}`);
+    document.getElementById("quickTaskStatus").textContent = "Task added to Active Tasks and Outbox.";
+    clearQuickTaskForm();
+    saveState();
+  } catch (error) {
+    document.getElementById("quickTaskStatus").textContent = error.message;
   }
-  state.systemChat.push({ role: "system", text: `تم التسجيل. الحالة الحالية: LV ${state.level} | HP ${state.hp} | MP ${state.mp} | FAT ${state.fatigue}%.` });
-  input.value = "";
-  saveState();
 });
 
-document.getElementById("promoteChatToDraftBtn").addEventListener("click", () => {
-  const last = [...state.systemChat].reverse().find(m => m.role === "user");
-  state.drafts.unshift({
-    id: "d_" + Date.now(),
-    title: last ? last.text.slice(0, 80) : "مهمة جديدة",
-    pillar: state.selectedPillar,
-    sub_module: "General",
-    xp_reward: 30,
-    est_minutes: 25,
-    status: "DRAFT"
-  });
-  addLog("تحويل رسالة لـ Draft.");
-  saveState();
+document.getElementById("quickTaskProposeBtn").addEventListener("click", () => {
+  try {
+    const task = taskFromQuickAdd();
+    state.aiHubProposals.unshift({ ...task, id: "proposal_" + Date.now() });
+    addLog(`Proposal queued: ${task.title}`);
+    document.getElementById("quickTaskStatus").textContent = "Proposal queued for review.";
+    clearQuickTaskForm();
+    saveState();
+  } catch (error) {
+    document.getElementById("quickTaskStatus").textContent = error.message;
+  }
 });
 
 function selectPillar(p) { state.selectedPillar = p; saveState(); }
+
+function pillarData() {
+  state.pillarData = state.pillarData || structuredClone(ZERO_STATE.pillarData);
+  return state.pillarData;
+}
+
+function requireProofUrl(value) {
+  const proof = String(value || "").trim();
+  if (!proof) throw new Error("Add a proof link before recording this entry.");
+  let url;
+  try { url = new URL(proof); } catch { throw new Error("Proof must be a valid HTTP(S) URL."); }
+  if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("Proof must be a valid HTTP(S) URL.");
+  return url.href;
+}
+
+function handlePillarToolAction(action, button) {
+  const data = pillarData();
+  const value = id => document.getElementById(id).value.trim();
+  const status = document.getElementById("pillarToolStatus");
+  try {
+    if (action === "science-log") {
+      const title = value("scienceLogTitle");
+      if (!title) throw new Error("Enter a dungeon or exam-boss name.");
+      const entry = {
+        id: "science_" + Date.now(),
+        type: document.getElementById("scienceLogType").value,
+        title,
+        proof: requireProofUrl(value("scienceLogProof")),
+        note: value("scienceLogNote"),
+        recordedAt: new Date().toISOString()
+      };
+      data.scienceLogs.unshift(entry);
+      pushNotionOutbox("SCIENCE_PROOF_LOG", entry);
+      addLog(`Science proof recorded: ${title}.`);
+    } else if (action === "money-milestone") {
+      const title = value("moneyMilestoneTitle");
+      const targetDh = Math.floor(Number(value("moneyMilestoneTarget")));
+      if (!title || !Number.isFinite(targetDh) || targetDh < 1) throw new Error("Enter a milestone and a target of at least 1 DH.");
+      data.moneyMilestones.unshift({ id: "money_" + Date.now(), title, targetDh, createdAt: new Date().toISOString() });
+      pushNotionOutbox("MONEY_MILESTONE", { title, targetDh });
+      addLog(`Money milestone added: ${title} (${targetDh} DH).`);
+    } else if (action === "physique-save") {
+      data.physique = {
+        str: Math.max(0, Math.floor(Number(value("physiqueStr")) || 0)),
+        agi: Math.max(0, Math.floor(Number(value("physiqueAgi")) || 0)),
+        vit: Math.max(0, Math.floor(Number(value("physiqueVit")) || 0))
+      };
+      addLog("Physique attributes saved.");
+    } else if (action === "soul-schedule-add") {
+      const title = value("soulScheduleTitle");
+      const time = value("soulScheduleTime");
+      const xp = Math.max(0, Math.floor(Number(value("soulScheduleXp")) || 0));
+      if (!title || !time || xp < 1) throw new Error("Enter a practice, fixed time, and XP reward of at least 1.");
+      const entry = { id: "soul_" + Date.now(), title, time, xp, lastCompletedDay: null, completedCount: 0 };
+      data.soulSchedule.unshift(entry);
+      pushNotionOutbox("SOUL_SCHEDULE_ADD", entry);
+      addLog(`Soul schedule added: ${title} at ${time}.`);
+    } else if (action === "soul-schedule-complete") {
+      const practice = data.soulSchedule.find(item => item.id === button.dataset.entryId);
+      if (!practice) throw new Error("Scheduled practice was not found.");
+      const today = todayKey();
+      if (practice.lastCompletedDay === today) throw new Error("This scheduled practice is already counted today.");
+      practice.lastCompletedDay = today;
+      practice.completedCount = (Number(practice.completedCount) || 0) + 1;
+      state.xp = Math.max(0, Number(state.xp) || 0) + Math.max(0, Number(practice.xp) || 0);
+      const payload = { id: practice.id, title: practice.title, day: today, xp: practice.xp, completedCount: practice.completedCount };
+      pushNotionOutbox("SOUL_PRACTICE", payload);
+      addLog(`Soul practice completed: ${practice.title} (+${practice.xp} XP).`);
+    } else if (action === "social-book-add") {
+      const name = value("socialSkillName");
+      const book = value("socialBookTitle");
+      if (!name || !book) throw new Error("Enter both a Social Skill and its book source.");
+      const skill = {
+        id: "registry_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name, pillar: "SOCIAL", sub_pillar: "books", source: "quest_drop", state: "locked"
+      };
+      state.skillRegistry.unshift(skill);
+      const entry = { id: "book_" + Date.now(), skillId: skill.id, book, proof: value("socialBookProof"), recordedAt: new Date().toISOString() };
+      data.socialBooks.unshift(entry);
+      pushNotionOutbox("SOCIAL_BOOK_SKILL", { skill, source: entry });
+      addLog(`Social skill added from book: ${name}.`);
+    } else if (action === "credit-add") {
+      const counterparty = value("creditCounterparty");
+      const commitment = value("creditCommitment");
+      const credits = Math.floor(Number(value("creditAmount")));
+      if (!counterparty || !commitment || !Number.isFinite(credits) || credits < 1) {
+        throw new Error("Enter a person, commitment, and credit amount of at least 1.");
+      }
+      const entry = {
+        id: "credit_" + Date.now(),
+        counterparty,
+        commitment,
+        direction: document.getElementById("creditDirection").value,
+        credits,
+        dueDate: value("creditDueDate") || null,
+        status: "open",
+        createdAt: new Date().toISOString()
+      };
+      state.creditLedger.unshift(entry);
+      pushNotionOutbox("CREDIT_COMMITMENT", entry);
+      addLog(`Credit commitment recorded with ${counterparty}.`);
+    } else if (action === "credit-settle") {
+      const entry = state.creditLedger.find(item => item.id === button.dataset.entryId);
+      if (!entry || entry.status === "settled") throw new Error("Open credit commitment was not found.");
+      entry.status = "settled";
+      entry.settledAt = new Date().toISOString();
+      pushNotionOutbox("CREDIT_COMMITMENT_SETTLED", entry);
+      addLog(`Credit commitment settled with ${entry.counterparty}.`);
+    }
+    if (status) status.textContent = "";
+    saveState();
+  } catch (error) {
+    if (status) status.textContent = error.message;
+  }
+}
+
+document.getElementById("pillarTools").addEventListener("click", event => {
+  const button = event.target.closest("[data-pillar-action]");
+  if (button) handlePillarToolAction(button.dataset.pillarAction, button);
+});
+
 function clearSubForm() {
   ["subEditId","subName","subAccount","subLink","subDigest"].forEach(id => document.getElementById(id).value = "");
   document.getElementById("subWeight").value = "50";
@@ -463,28 +874,11 @@ function deleteSubPillar(id) {
   saveState();
 }
 
-function subToDraft(id) {
-  const item = (state.subPillars[state.selectedPillar] || []).find(x => x.id === id);
-  if (!item) return;
-  state.drafts.unshift({ id: "d_" + Date.now(), title: item.name, pillar: state.selectedPillar, sub_module: item.name, xp_reward: 40, est_minutes: 30, status: "DRAFT" });
-  addLog(`Draft من فرع ${item.name}.`);
-  saveState();
-}
-
-document.getElementById("generateDraftBtn").addEventListener("click", () => {
-  const p = state.selectedPillar;
-  const sub = state.subPillars[p]?.[0]?.name || "General";
-  state.drafts.unshift({ id: "d_" + Date.now(), title: `مهمة ${p} — ${sub}`, pillar: p, sub_module: sub, xp_reward: 35, est_minutes: 25, status: "DRAFT" });
-  saveState();
-});
-
 function approveDraft(id) {
   const i = state.drafts.findIndex(x => x.id === id);
   if (i === -1) return;
   const [d] = state.drafts.splice(i, 1);
-  state.activeQuests.unshift(d);
-  pushNotionOutbox("APPROVE_DRAFT", d);
-  saveState();
+  addApprovedTask(d);
 }
 
 function rejectDraft(id) {
@@ -492,29 +886,279 @@ function rejectDraft(id) {
   saveState();
 }
 
+function addApprovedTask(rawTask) {
+  const task = normalizeTask(rawTask);
+  state.activeQuests.unshift(task);
+  pushNotionOutbox("APPROVE_DRAFT", task);
+  addLog(`Task approved: ${task.title}`);
+  saveState();
+}
+
+function unlockRegistryItem(id) {
+  if (!id) return null;
+  const entry = state.skillRegistry.find(item => item.id === id);
+  if (!entry || entry.state === "unlocked") return null;
+  entry.state = "unlocked";
+  entry.unlockedAt = new Date().toISOString();
+  addLog(`Registry unlocked: ${entry.name}`);
+  return entry;
+}
+
 function completeQuest(id) {
   const i = state.activeQuests.findIndex(x => x.id === id);
   if (i === -1) return;
-  const [q] = state.activeQuests.splice(i, 1);
-  state.xp += q.xp_reward;
+  const [rawTask] = state.activeQuests.splice(i, 1);
+  const q = normalizeTask(rawTask);
+  state.xp = Math.max(0, Number(state.xp) || 0) + q.reward.xp;
   state.completedCount += 1;
-  state.fatigue = clamp(state.fatigue + 5, 0, 100);
-  state.mp = clamp(state.mp - 5, 0, 100);
+  state.mp = clamp(Number(state.mp) || 0, 0, 100);
   state.pillarsScore[q.pillar] = clamp((state.pillarsScore[q.pillar] || 0) + 5, 0, 100);
+  const unlockedItems = [];
+  const taskUnlock = unlockRegistryItem(q.unlock_on_complete || q.reward.skill_id);
+  if (taskUnlock) unlockedItems.push(taskUnlock);
+  state.skillRegistry.filter(item => item.source === "milestone" && item.state === "locked")
+    .filter(item => Number(item.unlock_at_completed || Infinity) <= state.completedCount)
+    .forEach(item => {
+      const unlocked = unlockRegistryItem(item.id);
+      if (unlocked) unlockedItems.push(unlocked);
+    });
+  if (unlockedItems.length) q.unlocked_skills = unlockedItems.map(item => ({ id: item.id, name: item.name, pillar: item.pillar, sub_pillar: item.sub_pillar }));
   pushNotionOutbox("COMPLETE_QUEST", q);
-  addLog(`إتمام مهمة (+${q.xp_reward} XP): ${q.title}`);
+  state.skills = Array.isArray(state.skills) ? state.skills : [];
+  addLog(`Completed ${q.title} (+${q.reward.xp} XP).`);
+  saveState();
+}
+
+function failTask(id) {
+  const index = state.activeQuests.findIndex(task => task.id === id);
+  if (index < 0) return;
+  const [rawTask] = state.activeQuests.splice(index, 1);
+  const task = normalizeTask(rawTask);
+  state.hp = clamp((Number(state.hp) || 0) - task.penalty.hp, 0, 100);
+  state.fatigue = clamp((Number(state.fatigue) || 0) + task.penalty.fatigue, 0, 100);
+  pushNotionOutbox("FAIL_QUEST", task);
+  addLog(`Task failed: ${task.title} (-${task.penalty.hp} HP, +${task.penalty.fatigue} fatigue).`);
   saveState();
 }
 
 function buyMarket(id) {
-  const m = state.market.find(x => x.id === id);
+  const m = state.skillRegistry.find(x => x.id === id && x.source === "market_buy") ||
+    state.market.find(x => x.id === id);
+  if (!m || m.state === "unlocked") return;
   const wallet = Math.floor(state.xp / 10);
-  if (!m || wallet < m.costDh) return;
-  state.xp -= m.costDh * 10;
-  state.fatigue = clamp(state.fatigue - 15, 0, 100);
+  const costDh = Number(m.cost_dh ?? m.costDh) || 0;
+  if (wallet < costDh) return;
+  state.xp = Math.max(0, state.xp - costDh * 10);
+  if (m.source === "market_buy") {
+    m.state = "unlocked";
+    m.unlockedAt = new Date().toISOString();
+  } else if (m.costDh !== undefined) {
+    state.fatigue = clamp(state.fatigue - 15, 0, 100);
+  }
   pushNotionOutbox("MARKET_BUY", m);
+  addLog(`Market purchase: ${m.name || m.title}`);
   saveState();
 }
+
+function saveLocalBackup() {
+  let backups;
+  try {
+    backups = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
+    if (!Array.isArray(backups)) throw new Error("Saved backup data must be an array.");
+  } catch (error) {
+    addLog("Local backup failed: " + error.message);
+    throw error;
+  }
+  backups.push({ savedAt: new Date().toISOString(), state: structuredClone(state) });
+  backups = backups.slice(-24);
+  localStorage.setItem(BACKUP_KEY, JSON.stringify(backups));
+  addLog("تم حفظ نسخة محلية.");
+  saveState();
+  return backups[backups.length - 1];
+}
+
+function downloadLocalBackup() {
+  const backup = saveLocalBackup();
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `system-backup-${todayKey()}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+let syncInProgress = false;
+async function syncOutbox() {
+  if (syncInProgress) return;
+  const url = getWebhookUrl();
+  const unsynced = state.outbox.filter(item => item.synced === false);
+  if (!url) { addLog("Sync Outbox: لا يوجد Make webhook URL."); saveState(); return; }
+  if (!unsynced.length) { addLog("Sync Outbox: لا توجد أحداث غير متزامنة."); saveState(); return; }
+
+  syncInProgress = true;
+  const syncButton = document.getElementById("syncOutboxBtn");
+  syncButton.disabled = true;
+  const existingBatch = unsynced.find(item => item.batchId)?.batchId;
+  const batchId = existingBatch || "batch_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  const batch = existingBatch
+    ? unsynced.filter(item => item.batchId === batchId)
+    : unsynced;
+  batch.forEach(item => { item.batchId = batchId; });
+  saveState();
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ batchId, events: batch })
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const sentIds = new Set(batch.map(item => item.id));
+    state.outbox.forEach(item => {
+      if (sentIds.has(item.id)) { item.synced = true; item.batchId = batchId; item.syncedAt = new Date().toISOString(); }
+    });
+    addLog(`Sync Outbox: تم إرسال ${batch.length} أحداث (${batchId}).`);
+    saveState();
+    saveLocalBackup();
+  } catch (err) {
+    addLog("فشل Sync Outbox: " + err.message);
+    saveState();
+  } finally {
+    syncInProgress = false;
+    syncButton.disabled = false;
+  }
+}
+
+function importGeminiProposals() {
+  const status = document.getElementById("bridgeStatus");
+  try {
+    const data = JSON.parse(document.getElementById("importJsonBox").value);
+    const batchId = data && !Array.isArray(data) ? String(data.batchId || "").trim() : "";
+    if (batchId && (
+      state.importedBatchIds.includes(batchId) ||
+      state.outbox.some(event => event.batchId === batchId)
+    )) throw new Error(`Duplicate batchId rejected: ${batchId}`);
+
+    const rawTasks = Array.isArray(data) ? data :
+      [data.tasks, data.proposals, data.drafts].find(Array.isArray);
+    if (!Array.isArray(rawTasks) || rawTasks.length === 0) {
+      throw new Error("JSON must contain a non-empty tasks, proposals, or drafts array.");
+    }
+    const proposals = rawTasks.map(task => {
+      const proposal = normalizeTask(task);
+      const skillId = proposal.unlock_on_complete || proposal.reward.skill_id;
+      if (skillId && !state.skillRegistry.some(item => item.id === skillId && item.state === "locked" && item.source !== "market_buy")) {
+        throw new Error(`Unknown or unavailable unlock skill: ${skillId}`);
+      }
+      return {
+        ...proposal,
+        id: "proposal_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        source_batch_id: batchId || null
+      };
+    });
+    if (batchId) state.importedBatchIds.push(batchId);
+    state.aiHubProposals.unshift(...proposals);
+    addLog(`Imported ${proposals.length} proposals for review.`);
+    status.textContent = `${proposals.length} proposal(s) imported. Review and + Add individually.`;
+    document.getElementById("importJsonBox").value = "";
+    saveState();
+  } catch (error) {
+    status.textContent = error.message || "Invalid task JSON.";
+  }
+}
+
+document.getElementById("jsonImportFile").addEventListener("change", async event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    document.getElementById("importJsonBox").value = await file.text();
+    document.getElementById("bridgeStatus").textContent = `${file.name} ready to import.`;
+  } catch (error) {
+    document.getElementById("bridgeStatus").textContent = `Could not read ${file.name}: ${error.message}`;
+  }
+});
+
+let aiHubAttachments = [];
+document.getElementById("aiHubImageInput").addEventListener("change", event => {
+  aiHubAttachments = Array.from(event.target.files || []).slice(0, 4);
+  const preview = document.getElementById("aiHubImagePreview");
+  preview.innerHTML = "";
+  aiHubAttachments.forEach(file => {
+    const url = URL.createObjectURL(file);
+    const img = document.createElement("img");
+    img.src = url;
+    preview.appendChild(img);
+  });
+});
+
+document.getElementById("aiHubVoiceBtn").addEventListener("click", () => {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) { addLog("التسجيل الصوتي غير مدعوم في هذا المتصفح."); saveState(); return; }
+  const recognition = new Recognition();
+  recognition.lang = "ar";
+  recognition.interimResults = false;
+  recognition.onresult = event => {
+    document.getElementById("aiHubChatInput").value =
+      (document.getElementById("aiHubChatInput").value + " " + event.results[0][0].transcript).trim();
+  };
+  recognition.start();
+});
+
+document.getElementById("aiHubSendBtn").addEventListener("click", () => {
+  const input = document.getElementById("aiHubChatInput");
+  const text = input.value.trim();
+  if (!text && !aiHubAttachments.length) return;
+  state.aiHubChat.push({
+    role: "user",
+    text: text || "صورة مرفقة",
+    attachments: aiHubAttachments.map(file => file.name),
+    ts: new Date().toISOString()
+  });
+  state.aiHubChat.push({
+    role: "system",
+    text: "تم استلام التقرير. حدد المهمة في بطاقة الاقتراح قبل إضافتها إلى المهام النشطة.",
+    ts: new Date().toISOString()
+  });
+  input.value = "";
+  aiHubAttachments = [];
+  document.getElementById("aiHubImageInput").value = "";
+  document.getElementById("aiHubImagePreview").innerHTML = "";
+  saveState();
+});
+
+function approveAIProposal(id) {
+  const i = state.aiHubProposals.findIndex(x => x.id === id);
+  if (i < 0) return;
+  const proposal = state.aiHubProposals.splice(i, 1)[0];
+  addApprovedTask(proposal);
+}
+
+function rejectAIProposal(id) {
+  state.aiHubProposals = state.aiHubProposals.filter(x => x.id !== id);
+  saveState();
+}
+
+document.getElementById("syncOutboxBtn").addEventListener("click", syncOutbox);
+document.getElementById("saveBackupBtn").addEventListener("click", downloadLocalBackup);
+document.getElementById("addRegistryItemBtn").addEventListener("click", () => {
+  const name = document.getElementById("registryName").value.trim();
+  if (!name) return;
+  const source = document.getElementById("registrySource").value;
+  const entry = {
+    id: "registry_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    name,
+    pillar: document.getElementById("registryPillar").value,
+    sub_pillar: document.getElementById("registrySubPillar").value.trim(),
+    source,
+    state: "locked",
+    ...(source === "market_buy" ? { cost_dh: Math.max(0, Number(document.getElementById("registryCost").value) || 0) } : {}),
+    ...(source === "milestone" ? { unlock_at_completed: Math.max(1, Number(document.getElementById("registryMilestone").value) || 1) } : {})
+  };
+  state.skillRegistry.unshift(entry);
+  addLog(`Registry entry added: ${name} (${source}).`);
+  document.getElementById("registryName").value = "";
+  saveState();
+});
+document.getElementById("applyJsonBtn").addEventListener("click", importGeminiProposals);
 
 document.getElementById("copyGeminiPromptBtn").addEventListener("click", () => {
   navigator.clipboard?.writeText(document.getElementById("geminiPromptBox").value);
@@ -522,36 +1166,9 @@ document.getElementById("copyGeminiPromptBtn").addEventListener("click", () => {
   saveState();
 });
 
-document.getElementById("applyJsonBtn").addEventListener("click", () => {
-  try {
-    const data = JSON.parse(document.getElementById("importJsonBox").value);
-    if (data.status_delta) {
-      state.xp = Math.max(0, state.xp + (Number(data.status_delta.xp) || 0));
-      state.hp = clamp(state.hp + (Number(data.status_delta.hp) || 0), 0, 100);
-      state.mp = clamp(state.mp + (Number(data.status_delta.mp) || 0), 0, 100);
-      state.fatigue = clamp(state.fatigue + (Number(data.status_delta.fatigue) || 0), 0, 100);
-    }
-    if (Array.isArray(data.drafts)) {
-      data.drafts.forEach(item => state.drafts.unshift({
-        id: "d_" + Date.now() + "_" + Math.random().toString(36).slice(2,5),
-        title: item.title || "مهمة من Gemini",
-        pillar: PILLARS.includes(item.pillar) ? item.pillar : "SCIENCE",
-        sub_module: item.sub_module || "Gemini",
-        xp_reward: Number(item.xp_reward) || 30,
-        est_minutes: Number(item.est_minutes) || 25,
-        status: "DRAFT"
-      }));
-    }
-    addLog("تم تطبيق JSON من Gemini.");
-    saveState();
-  } catch {
-    addLog("JSON غير صالح.");
-    saveState();
-  }
-});
-
 document.getElementById("notionWebhookInput").addEventListener("change", e => {
   state.notionWebhook = e.target.value.trim();
+  window.WEBHOOK_URL = state.notionWebhook;
   saveState();
 });
 
@@ -572,6 +1189,7 @@ document.getElementById("downloadOutboxBtn").addEventListener("click", () => {
 document.getElementById("resetZeroBtn").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
   state = structuredClone(ZERO_STATE);
+  window.SYSTEM_STATE = state;
   renderAll();
 });
 
@@ -615,89 +1233,280 @@ function drawRadar() {
   });
 }
 
+function renderPillarTools(display) {
+  const pillar = state.selectedPillar;
+  const data = pillarData();
+  const wallet = Math.floor(state.xp / 10);
+  const heading = document.getElementById("pillarToolsTitle");
+  const tag = document.getElementById("pillarToolsTag");
+  const root = document.getElementById("pillarTools");
+  heading.textContent = `${pillar} Operations`;
+  tag.textContent = pillar;
+
+  if (pillar === "SCIENCE") {
+    root.innerHTML = `
+      <div class="pillar-tool-grid">
+        <section class="pillar-tool">
+          <div class="row"><h3>Dungeon & Exam Boss Log</h3><span class="pill">MED SUB-PILLAR</span></div>
+          <p class="micro-copy">Proof-first study record. Add a result/source link before saving; use med for medical study tasks.</p>
+          <div class="pillar-form">
+            <select id="scienceLogType" aria-label="Science activity"><option value="dungeon">Dungeon</option><option value="exam_boss">Exam Boss</option></select>
+            <input id="scienceLogTitle" placeholder="Topic, dungeon, or exam" aria-label="Science activity title" />
+            <input id="scienceLogProof" type="url" placeholder="https:// proof / result" aria-label="Proof URL" />
+            <textarea id="scienceLogNote" placeholder="Evidence and next practical step" aria-label="Proof-first note"></textarea>
+            <button type="button" data-pillar-action="science-log">RECORD PROOF</button>
+          </div>
+          <div class="pillar-tool-list">${data.scienceLogs.map(item => `<article class="pillar-entry"><strong>${display(item.type === "exam_boss" ? "Exam Boss" : "Dungeon")}: ${display(item.title)}</strong><small>${display(item.note || "Proof recorded.")}</small><a href="${display(item.proof)}" target="_blank" rel="noopener noreferrer">Open proof ↗</a></article>`).join("") || `<p class="micro-copy">No Science proofs recorded.</p>`}</div>
+        </section>
+      </div>`;
+  } else if (pillar === "MONEY") {
+    root.innerHTML = `
+      <div class="pillar-tool-grid">
+        <section class="pillar-tool">
+          <div class="row"><h3>Wallet & Milestones</h3><span class="pill">${wallet} DH</span></div>
+          <p class="micro-copy">Wallet is derived locally: ⌊XP ÷ 10⌋ DH. Milestones track goals; they never overwrite XP or Wallet.</p>
+          <div class="pillar-form">
+            <input id="moneyMilestoneTitle" placeholder="Milestone" aria-label="Money milestone" />
+            <label>Target DH<input id="moneyMilestoneTarget" type="number" min="1" step="1" aria-label="Target DH" /></label>
+            <button type="button" data-pillar-action="money-milestone">ADD MILESTONE</button>
+          </div>
+          <div class="pillar-tool-list">${data.moneyMilestones.map(item => {
+            const progress = item.targetDh > 0 ? Math.min(100, Math.floor(wallet / item.targetDh * 100)) : 0;
+            return `<article class="pillar-entry"><div class="row"><strong>${display(item.title)}</strong><span class="pill">${wallet} / ${item.targetDh} DH</span></div><div class="bar"><i style="width:${progress}%"></i></div><small>${progress >= 100 ? "Target reached" : `${progress}% of wallet target`}</small></article>`;
+          }).join("") || `<p class="micro-copy">No money milestones yet.</p>`}</div>
+        </section>
+      </div>`;
+  } else if (pillar === "PHYSIQUE") {
+    root.innerHTML = `
+      <div class="pillar-tool-grid">
+        <section class="pillar-tool">
+          <h3>STR / AGI / VIT</h3>
+          <p class="micro-copy">Attributes are user-recorded counters, not simulated workout scores.</p>
+          <div class="pillar-form">
+            <div class="grid-3">
+              <label>STR<input id="physiqueStr" type="number" min="0" step="1" value="${display(data.physique.str)}" /></label>
+              <label>AGI<input id="physiqueAgi" type="number" min="0" step="1" value="${display(data.physique.agi)}" /></label>
+              <label>VIT<input id="physiqueVit" type="number" min="0" step="1" value="${display(data.physique.vit)}" /></label>
+            </div>
+            <button type="button" data-pillar-action="physique-save">SAVE ATTRIBUTES</button>
+          </div>
+          <div class="pillar-rule">HP is clamped to 0–100. RESET DAY restores up to 15 HP, sets MP to 100, and clears Fatigue. Fatigue ≥75 triggers the Overloaded (Recovery) class; task failure only applies its configured HP/Fatigue penalty.</div>
+        </section>
+      </div>`;
+  } else if (pillar === "SOUL") {
+    root.innerHTML = `
+      <div class="pillar-tool-grid">
+        <section class="pillar-tool">
+          <h3>Fixed-Schedule Worship Counter</h3>
+          <p class="micro-copy">Set your own schedule and XP. Completing a slot awards its configured XP once per local day. Leisure rewards belong in Market.</p>
+          <div class="pillar-form">
+            <input id="soulScheduleTitle" placeholder="Practice name" aria-label="Practice name" />
+            <div class="grid-2"><label>Fixed time<input id="soulScheduleTime" type="time" aria-label="Fixed schedule time" /></label><label>XP per completion<input id="soulScheduleXp" type="number" min="1" step="1" aria-label="Practice XP" /></label></div>
+            <button type="button" data-pillar-action="soul-schedule-add">ADD TO SCHEDULE</button>
+          </div>
+          <div class="pillar-tool-list">${data.soulSchedule.map(item => {
+            const doneToday = item.lastCompletedDay === todayKey();
+            return `<article class="pillar-entry"><div class="row"><strong>${display(item.title)}</strong><span class="pill">${display(item.time)} · +${Number(item.xp) || 0} XP</span></div><small>${Number(item.completedCount) || 0} total completions${doneToday ? " · completed today" : ""}</small><button type="button" data-pillar-action="soul-schedule-complete" data-entry-id="${display(item.id)}" ${doneToday ? "disabled" : ""}>${doneToday ? "DONE TODAY" : "COMPLETE · AWARD XP"}</button></article>`;
+          }).join("") || `<p class="micro-copy">No practices scheduled.</p>`}</div>
+        </section>
+      </div>`;
+  } else {
+    const openOwed = state.creditLedger.filter(item => item.status === "open" && item.direction === "owed-to-me").reduce((sum, item) => sum + (Number(item.credits) || 0), 0);
+    const openOwe = state.creditLedger.filter(item => item.status === "open" && item.direction === "i-owe").reduce((sum, item) => sum + (Number(item.credits) || 0), 0);
+    root.innerHTML = `
+      <div class="pillar-tool-grid">
+        <section class="pillar-tool">
+          <h3>Social Skills from Books</h3>
+          <p class="micro-copy">Book-derived skills enter the shared Registry locked; they unlock through an eligible task, not by logging a book.</p>
+          <div class="pillar-form">
+            <input id="socialSkillName" placeholder="Skill learned" aria-label="Social skill" />
+            <input id="socialBookTitle" placeholder="Book / chapter source" aria-label="Book source" />
+            <input id="socialBookProof" placeholder="Page, notes, or proof reference (optional)" aria-label="Book proof reference" />
+            <button type="button" data-pillar-action="social-book-add">ADD LOCKED SOCIAL SKILL</button>
+          </div>
+          <div class="pillar-tool-list">${data.socialBooks.map(item => {
+            const skill = state.skillRegistry.find(entry => entry.id === item.skillId);
+            return `<article class="pillar-entry"><strong>${display(skill?.name || "Social skill")}</strong><small>From ${display(item.book)} · ${display(skill?.state || "locked").toUpperCase()}${item.proof ? ` · ${display(item.proof)}` : ""}</small></article>`;
+          }).join("") || `<p class="micro-copy">No book-derived Social Skills recorded.</p>`}</div>
+        </section>
+        <section class="pillar-tool">
+          <div class="row"><h3>Carnet de Crédit</h3><span class="pill">RECIPROCAL LEDGER</span></div>
+          <p class="micro-copy">Track commitments and credit units between people. Settling closes an entry; this ledger does not alter XP or DH Wallet.</p>
+          <div class="ledger-totals">
+            <div class="metric-box"><small>OWED TO ME · OPEN</small><strong>${openOwed} credits</strong></div>
+            <div class="metric-box"><small>I OWE · OPEN</small><strong>${openOwe} credits</strong></div>
+          </div>
+          <div class="pillar-form">
+            <input id="creditCounterparty" placeholder="Person" aria-label="Counterparty" />
+            <input id="creditCommitment" placeholder="Reciprocal commitment" aria-label="Commitment" />
+            <div class="grid-3"><label>Direction<select id="creditDirection"><option value="i-owe">I owe</option><option value="owed-to-me">Owed to me</option></select></label><label>Credits<input id="creditAmount" type="number" min="1" step="1" aria-label="Credit units" /></label><label>Due date<input id="creditDueDate" type="date" aria-label="Due date" /></label></div>
+            <button type="button" data-pillar-action="credit-add">RECORD COMMITMENT</button>
+          </div>
+          <div class="pillar-tool-list">${state.creditLedger.map(item => `<article class="pillar-entry ${item.status === "settled" ? "ledger-settled" : ""}"><div class="row"><strong>${display(item.counterparty)}</strong><span class="pill">${Number(item.credits) || 0} credits · ${item.direction === "owed-to-me" ? "owed to me" : "I owe"}</span></div><small>${display(item.commitment)}${item.dueDate ? ` · due ${display(item.dueDate)}` : ""}</small><button type="button" data-pillar-action="credit-settle" data-entry-id="${display(item.id)}" ${item.status === "settled" ? "disabled" : ""}>${item.status === "settled" ? "SETTLED" : "MARK SETTLED"}</button></article>`).join("") || `<p class="micro-copy">No reciprocal commitments yet.</p>`}</div>
+        </section>
+      </div>`;
+  }
+  root.insertAdjacentHTML("beforeend", `<span id="pillarToolStatus" class="micro-copy" aria-live="polite"></span>`);
+}
+
 function renderAll() {
   checkDailyMidnightReset(false);
   recomputeDerivedStats();
   const wallet = Math.floor(state.xp / 10);
+  const display = escapeHTML;
+  const arg = value => escapeHTML(JSON.stringify(String(value)));
+  const className = state.className || "—";
+  const title = state.title || "—";
 
   document.getElementById("dayMeta").textContent = `Day: ${state.lastResetDay} • Daily Reset @ 00:00`;
   document.getElementById("topStats").innerHTML = `
     <div class="chip">LV <strong>${state.level}</strong></div>
-    <div class="chip">CLASS <strong>${state.className}</strong></div>
-    <div class="chip">TITLE <strong>${state.title}</strong></div>
-    <div class="chip">XP <strong>${state.xp}</strong> (${wallet} DH)</div>
-    <div class="chip">HP/MP/FAT <strong>${state.hp}/${state.mp}/${state.fatigue}</strong></div>
+    <div class="chip">CLASS <strong>${display(className)}</strong></div>
+    <div class="chip">TITLE <strong>${display(title)}</strong></div>
+    <div class="chip">XP <strong>${state.xp}</strong> · WALLET <strong>${wallet} DH</strong></div>
+    <div class="chip">HP / MP / FAT <strong>${state.hp}/${state.mp}/${state.fatigue}</strong></div>
   `;
-
   document.getElementById("autoStatusGrid").innerHTML = `
     <div class="metric-box"><small>LEVEL</small><strong>${state.level}</strong></div>
-    <div class="metric-box"><small>CLASS</small><strong>${state.className}</strong></div>
-    <div class="metric-box"><small>TITLE</small><strong>${state.title}</strong></div>
-    <div class="metric-box"><small>XP / WALLET</small><strong>${state.xp} (${wallet} DH)</strong></div>
+    <div class="metric-box"><small>CLASS</small><strong>${display(className)}</strong></div>
+    <div class="metric-box"><small>TITLE</small><strong>${display(title)}</strong></div>
+    <div class="metric-box"><small>XP / WALLET · 10 XP = 1 DH</small><strong>${state.xp} / ${wallet} DH</strong></div>
     <div class="metric-box"><small>HP / MP</small><strong>${state.hp} / ${state.mp}</strong></div>
     <div class="metric-box"><small>FATIGUE</small><strong>${state.fatigue}%</strong></div>
   `;
 
-  document.getElementById("systemChat").innerHTML = state.systemChat.map(m => `<div class="msg ${m.role==="user"?"user":""}"><strong>${m.role==="user"?"أنت":"SYSTEM"}:</strong> ${m.text}</div>`).join("");
-  document.getElementById("statusPillarsSummary").innerHTML = PILLARS.map(p => `<div class="card"><div class="row"><strong>${p}</strong><span class="pill">${state.pillarsScore[p]}%</span></div><div class="bar"><i style="width:${state.pillarsScore[p]}%"></i></div></div>`).join("");
-  document.getElementById("pillarsSelector").innerHTML = PILLARS.map(p => `<button class="pillar-btn ${state.selectedPillar===p?"selected":""}" onclick="selectPillar('${p}')"><div class="row"><strong>${p}</strong><span class="pill">${state.pillarsScore[p]}%</span></div><small style="color:var(--muted);">${(state.subPillars[p]||[]).length} فروع</small></button>`).join("");
+  document.getElementById("statusPillarsSummary").innerHTML = PILLARS.map(p => `
+    <div class="card"><div class="row"><strong>${p}</strong><span class="pill">${state.pillarsScore[p]}%</span></div><div class="bar"><i style="width:${state.pillarsScore[p]}%"></i></div></div>
+  `).join("");
+  document.getElementById("pillarsSelector").innerHTML = PILLARS.map(p => `
+    <button class="pillar-btn ${state.selectedPillar === p ? "selected" : ""}" onclick="selectPillar(${arg(p)})">
+      <div class="row"><strong>${p}</strong><span class="pill">${state.pillarsScore[p]}%</span></div>
+      <small style="color:var(--muted);">${(state.subPillars[p] || []).length} sub-pillars</small>
+    </button>
+  `).join("");
 
   const sp = state.selectedPillar;
   document.getElementById("selectedPillarTitle").textContent = `Sub-Pillars — ${sp}`;
   document.getElementById("selectedPillarWeight").textContent = `${state.pillarsScore[sp]}%`;
-  document.getElementById("subPillarsList").innerHTML = (state.subPillars[sp]||[]).map(item => `
+  renderPillarTools(display);
+  document.getElementById("subPillarsList").innerHTML = (state.subPillars[sp] || []).map(item => `
     <div class="sub-card">
-      <div class="row"><strong>${item.name}</strong><span class="pill">${item.status} • W:${item.weight}</span></div>
-      <small style="color:var(--muted);">${item.account || ""}</small>
-      <small>${item.digest || ""}</small>
+      <div class="row"><strong>${display(item.name)}</strong><span class="pill">${display(item.status)} • W:${display(item.weight)}</span></div>
+      <small style="color:var(--muted);">${display(item.account || "")}</small>
+      <small>${display(item.digest || "")}</small>
       <div class="row">
-        <button onclick="editSubPillar('${item.id}')">تعديل</button>
-        <button class="ok" onclick="subToDraft('${item.id}')">→ Draft</button>
-        <button class="danger" onclick="deleteSubPillar('${item.id}')">حذف</button>
+        <button onclick="editSubPillar(${arg(item.id)})">تعديل</button>
+        <button class="danger" onclick="deleteSubPillar(${arg(item.id)})">حذف</button>
       </div>
     </div>
-  `).join("") || `<p style="color:var(--muted);">فارغ.</p>`;
+  `).join("") || `<p class="micro-copy">فارغ.</p>`;
 
-  document.getElementById("draftList").innerHTML = state.drafts.map(d => `
-    <div class="draft-card">
-      <div class="row"><strong>${d.title}</strong><span class="pill">${d.pillar}</span></div>
-      <small style="color:var(--muted);">${d.est_minutes}m • +${d.xp_reward} XP</small>
-      <div class="row">
-        <button class="ok" onclick="approveDraft('${d.id}')">Approve</button>
-        <button class="danger" onclick="rejectDraft('${d.id}')">Reject</button>
-      </div>
+  document.getElementById("aiHubChat").innerHTML = (state.aiHubChat || []).slice(-8).map(message => `
+    <div class="msg ${message.role === "user" ? "user" : ""}">
+      <strong>${message.role === "user" ? "أنت" : "SYSTEM"}:</strong> ${display(message.text)}
+      ${message.attachments?.length ? `<br><small>${message.attachments.map(display).join(", ")}</small>` : ""}
     </div>
-  `).join("") || `<p style="color:var(--muted);">لا توجد مسودات.</p>`;
+  `).join("") || `<p class="micro-copy">AI Hub ready. Add a task or send a briefing.</p>`;
 
-  document.getElementById("activeQuestsList").innerHTML = state.activeQuests.map(q => `<div class="card"><strong>${q.title}</strong><button class="ok" onclick="completeQuest('${q.id}')">إتمام (+${q.xp_reward} XP)</button></div>`).join("") || `<p style="color:var(--muted);">لا توجد مهام نشطة.</p>`;
-  document.getElementById("skillsList").innerHTML = state.skills.length ? state.skills.map(s => `<div class="log-item">${s}</div>`).join("") : `<p style="color:var(--muted);">لا توجد مهارات مفعّلة بعد.</p>`;
-  document.getElementById("hiddenClassesList").innerHTML = state.hiddenClasses.length ? state.hiddenClasses.map(h => `<div class="log-item">${h}</div>`).join("") : `<p style="color:var(--muted);">مقفلة حتى تبدأ الخدمة.</p>`;
+  document.getElementById("quickTaskUnlock").innerHTML = `<option value="">None</option>` +
+    state.skillRegistry.filter(item => item.source === "quest_drop" && item.state === "locked")
+      .map(item => `<option value="${display(item.id)}">${display(item.name)}</option>`).join("");
+
+  const proposals = [
+    ...(state.drafts || []).map(draft => ({ ...draft, source: "legacy" })),
+    ...(state.aiHubProposals || []).map(proposal => ({ ...proposal, source: "hub" }))
+  ];
+  document.getElementById("aiProposalList").innerHTML = proposals.map((proposal, index) => {
+    proposal.id = proposal.id || `proposal_legacy_${index}`;
+    const task = normalizeTask(proposal);
+    const source = proposal.source;
+    const add = source === "legacy" ? "approveDraft" : "approveAIProposal";
+    const reject = source === "legacy" ? "rejectDraft" : "rejectAIProposal";
+    const skill = task.reward.skill_id && state.skillRegistry.find(item => item.id === task.reward.skill_id);
+    return `<article class="task-card proposal-card">
+      <div class="row"><strong>${display(task.title)}</strong><span class="pill">${task.duration_min} MIN</span></div>
+      <p>${display(task.note || "—")}</p>
+      <small>${display(task.pillar)}${task.sub_pillar ? ` / ${display(task.sub_pillar)}` : ""} · +${task.reward.xp} XP${skill ? ` + ${display(skill.name)}` : ""} · -${task.penalty.hp} HP / +${task.penalty.fatigue} FAT · ${task.notify ? "🔔 notify" : "🔕 no notify"}</small>
+      <div class="row"><button class="ok" onclick="${add}(${arg(task.id)})">+ ADD</button><button class="danger" onclick="${reject}(${arg(task.id)})">REJECT</button></div>
+    </article>`;
+  }).join("") || `<p class="micro-copy">No proposals awaiting approval.</p>`;
+
+  document.getElementById("aiActiveTasks").innerHTML = state.activeQuests.map(rawTask => {
+    const task = normalizeTask(rawTask);
+    const skill = task.reward.skill_id && state.skillRegistry.find(item => item.id === task.reward.skill_id);
+    return `<article class="task-card">
+      <div class="row"><strong>${display(task.title)}</strong><span class="pill">${task.duration_min} MIN</span></div>
+      <p>${display(task.note || "—")}</p>
+      <small>${display(task.pillar)}${task.sub_pillar ? ` / ${display(task.sub_pillar)}` : ""} · +${task.reward.xp} XP${skill ? ` + ${display(skill.name)}` : ""} · -${task.penalty.hp} HP / +${task.penalty.fatigue} FAT</small>
+      <small class="notify-state">${task.notify ? "🔔 NOTIFY ENABLED" : "🔕 NO NOTIFICATION"}</small>
+      <div class="row"><button class="ok" onclick="completeQuest(${arg(rawTask.id)})">DONE</button><button class="danger" onclick="failTask(${arg(rawTask.id)})">FAIL / PENALTY</button></div>
+    </article>`;
+  }).join("") || `<p class="micro-copy">No active tasks.</p>`;
+  document.getElementById("aiActiveCount").textContent = `${state.activeQuests.length} active`;
+  document.getElementById("syncStatus").textContent = `${state.outbox.filter(item => item.synced === false).length} unsynced`;
+
+  const registry = state.skillRegistry || [];
+  document.getElementById("registryList").innerHTML = registry.map(item => `
+    <div class="registry-item ${item.state === "unlocked" ? "unlocked" : "locked"}">
+      <div><strong>${display(item.name)}</strong><small>${display(item.pillar)}${item.sub_pillar ? ` / ${display(item.sub_pillar)}` : ""} · ${display(item.source)}</small></div>
+      <span class="pill">${item.state === "unlocked" ? "UNLOCKED" : "LOCKED"}</span>
+      ${item.source === "market_buy" && item.state !== "unlocked" ? `<button onclick="buyMarket(${arg(item.id)})">BUY · ${Number(item.cost_dh) || 0} DH</button>` : ""}
+    </div>
+  `).join("") || `<p class="micro-copy">Registry is empty. Add a locked skill or resource above.</p>`;
+  document.getElementById("skillsList").innerHTML = state.skills.length
+    ? state.skills.map(skill => `<div class="log-item">${display(typeof skill === "string" ? skill : skill.name)}</div>`).join("")
+    : `<p class="micro-copy">No legacy skills.</p>`;
+  document.getElementById("hiddenClassesList").innerHTML = state.hiddenClasses.length
+    ? state.hiddenClasses.map(item => `<div class="log-item">${display(item)}</div>`).join("")
+    : `<p class="micro-copy">No legacy hidden classes.</p>`;
 
   document.getElementById("walletPill").textContent = `${wallet} DH`;
-  document.getElementById("marketList").innerHTML = state.market.map(m => `<div class="card"><div class="row"><strong>${m.title}</strong><span class="pill">${m.costDh} DH</span></div><button onclick="buyMarket('${m.id}')">اقتناء</button></div>`).join("");
+  const marketItems = [
+    ...registry.filter(item => item.source === "market_buy"),
+    ...state.market.filter(item => !registry.some(entry => entry.id === item.id))
+  ];
+  document.getElementById("marketList").innerHTML = marketItems.map(item => {
+    const cost = Number(item.cost_dh ?? item.costDh) || 0;
+    const isUnlocked = item.state === "unlocked";
+    return `<article class="market-item">
+      <div class="row"><strong>${display(item.name || item.title)}</strong><span class="pill">${cost} DH</span></div>
+      <small>${display(item.pillar || "RESOURCE")} · ${isUnlocked ? "OWNED" : "LOCKED"}</small>
+      <button ${isUnlocked ? "disabled" : ""} onclick="buyMarket(${arg(item.id)})">${isUnlocked ? "UNLOCKED" : wallet >= cost ? "MARKET_BUY" : "NEED " + (cost - wallet) + " DH"}</button>
+    </article>`;
+  }).join("") || `<p class="micro-copy">No purchasable resources in the registry yet.</p>`;
 
   document.getElementById("geminiPromptBox").value = JSON.stringify({
-    instruction: "Return ONLY JSON for SYSTEM v2.4",
-    current_pillar: state.selectedPillar,
-    output_schema: { status_delta: { xp: 0, hp: 0, mp: 0, fatigue: 0 }, drafts: [{ title: "", pillar: "SCIENCE", sub_module: "", xp_reward: 30, est_minutes: 25 }] }
+    instruction: "Return task proposals only. Do not include status_delta or state mutations. User approval is required.",
+    batchId: "unique-import-batch-id",
+    tasks: [{
+      title: "", duration_min: 25, pillar: "SCIENCE", sub_pillar: "med", note: "One practical action",
+      reward: { xp: 20, skill_id: "" }, penalty: { hp: 0, fatigue: 2 },
+      notify: false, unlock_on_complete: ""
+    }]
   }, null, 2);
 
-  document.getElementById("notionWebhookInput").value = state.notionWebhook || "";
+  document.getElementById("notionWebhookInput").value = getWebhookUrl();
   document.getElementById("exportJsonBox").value = JSON.stringify({
-    target: "NOTION_ONLY",
-    webhook: state.notionWebhook || null,
-    day: state.lastResetDay,
+    target: "NOTION_ONLY", webhook: getWebhookUrl() || null, day: state.lastResetDay,
     status: { level: state.level, className: state.className, title: state.title, xp: state.xp, hp: state.hp, mp: state.mp, fatigue: state.fatigue },
-    pillarsScore: state.pillarsScore,
-    subPillars: state.subPillars,
-    outbox: state.outbox
+    pillarsScore: state.pillarsScore, subPillars: state.subPillars, outbox: state.outbox
   }, null, 2);
-
-  document.getElementById("systemLog").innerHTML = state.logs.map(l => `<div class="log-item">${l}</div>`).join("");
+  document.getElementById("systemLog").innerHTML = state.logs.map(line => `<div class="log-item">${display(line)}</div>`).join("") || `<p class="micro-copy">No system events yet.</p>`;
   drawRadar();
 }
 
 renderAll();
+window.SYSTEM_STATE = state;
+
+setInterval(() => {
+  saveLocalBackup();
+}, 6 * 60 * 60 * 1000);
+const updateHudClock = () => {
+  const clock = document.getElementById("footerClock");
+  if (clock) clock.textContent = new Date().toLocaleTimeString("en-GB", { hour12: false });
+};
+updateHudClock();
+setInterval(updateHudClock, 1000);
 </script>
 </body>
 </html>
