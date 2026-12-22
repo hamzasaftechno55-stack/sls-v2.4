@@ -1,12 +1,12 @@
-const CACHE_NAME = "system-v2.4-shell-v1";
+const CACHE_NAME = "system-v2.4-shell-v2";
 const CACHE_PREFIX = "system-v2.4-shell-";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./pwa.js",
-  "./icons/system-192.png",
-  "./icons/system-512.png"
+  "./icons/hamza-industries-192.png",
+  "./icons/hamza-industries-512.png"
 ];
 
 function cacheResponse(request, response) {

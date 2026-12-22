@@ -138,7 +138,7 @@
     const activeTasks = Array.isArray(state.activeQuests) ? state.activeQuests.length : 0;
     const unsynced = Array.isArray(state.outbox) ? state.outbox.filter(item => item.synced === false).length : 0;
     const wallet = Math.floor((Number(state.xp) || 0) / 10);
-    return `SYSTEM v2.4 · Level ${Number(state.level) || 1} · ${Number(state.xp) || 0} XP · ${wallet} DH · HP ${Number(state.hp) || 0} · MP ${Number(state.mp) || 0} · Fatigue ${Number(state.fatigue) || 0}% · ${activeTasks} active tasks · ${unsynced} unsynced`;
+    return `Hamza Industries · SYSTEM v2.4 · Level ${Number(state.level) || 1} · ${Number(state.xp) || 0} XP · ${wallet} DH · HP ${Number(state.hp) || 0} · MP ${Number(state.mp) || 0} · Fatigue ${Number(state.fatigue) || 0}% · ${activeTasks} active tasks · ${unsynced} unsynced`;
   }
 
   async function copySummary(text) {
@@ -198,7 +198,7 @@
 
       if (typeof navigator.share === "function" && canShareFile) {
         try {
-          await navigator.share({ title: "SYSTEM v2.4", text: summary, files: [file] });
+          await navigator.share({ title: "Hamza Industries — SYSTEM v2.4", text: summary, files: [file] });
           setStatus(actionStatus, "Snapshot shared. Webhook URL omitted from the shared file.", "success");
           return;
         } catch (error) {
@@ -212,7 +212,7 @@
 
       if (typeof navigator.share === "function") {
         try {
-          await navigator.share({ title: "SYSTEM v2.4 status", text: summary });
+          await navigator.share({ title: "Hamza Industries — SYSTEM v2.4 status", text: summary });
           setStatus(actionStatus, "Status summary shared.");
           return;
         } catch (error) {
@@ -315,7 +315,7 @@
     deferredInstallPrompt = null;
     installButton.hidden = true;
     if (iosHint) iosHint.hidden = true;
-    setStatus(actionStatus, "SYSTEM v2.4 installed.");
+    setStatus(actionStatus, "Hamza Industries installed.");
   });
   window.addEventListener("online", () => {
     if (serviceWorkerRegistration) serviceWorkerRegistration.update().catch(error => {
