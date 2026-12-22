@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "SYSTEM v2.4 — Manual-First",
-  "short_name": "SYSTEM",
-  "description": "SYSTEM v2.4 offline Manual-First HUD",
+  "name": "Hamza Industries — SYSTEM v2.4",
+  "short_name": "Hamza",
+  "description": "Hamza Industries offline Manual-First HUD",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -14,16 +14,16 @@
   "theme_color": "#030811",
   "icons": [
     {
-      "src": "./icons/system-192.png",
+      "src": "./icons/hamza-industries-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "./icons/system-512.png",
+      "src": "./icons/hamza-industries-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
